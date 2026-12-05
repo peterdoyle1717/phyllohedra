@@ -16,6 +16,8 @@ import Chambers.Examples.NoRetreat
 import Chambers.Examples.NCInsufficient
 import Chambers.NetFacts
 import Chambers.Energy
+import Chambers.RowChain
+import Chambers.Cap
 
 /-!
 # Chambers
