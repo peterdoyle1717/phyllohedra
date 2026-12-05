@@ -18,6 +18,8 @@ import Chambers.NetFacts
 import Chambers.Energy
 import Chambers.RowChain
 import Chambers.Cap
+import Chambers.Homology
+import Chambers.Ring
 
 /-!
 # Chambers
