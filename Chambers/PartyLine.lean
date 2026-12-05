@@ -124,19 +124,21 @@ def NoRetreatQuestion : Prop := ∀ (n : ℕ) (N : Net n), NRAttains N (hexC N)
 
 /-- NC suffices, constant rows read as points: a fold-free sweepout with NC has no retreat.
 
-Stated as a GUESS; NC and `NoRetreatPoint` agree on the 2,456 movies (MEASURED). REFUTED (by hand, and by an
-exhaustive witness search in the Python transcription of this specification; its negation is not yet in Lean): on `Examples.tetra`, the six-slot sweepout with rows `000000`, `020301`, `021120`,
-`222222` and every diagonal A–C is fold-free of degree +1 and satisfies NC, yet every lane map meeting the witness's
-time conditions crosses at vertex 0, so it has no witness. An eight-slot sweepout of degree −1 on the same net does the
-same. -/
+Stated as a GUESS; NC and `NoRetreatPoint` agree on the 2,456 movies (MEASURED). REFUTED in Lean by
+`not_NCSufficesPoint` (in `Chambers.Examples.NCInsufficient`): on `Examples.tetra`, the six-slot sweepout with rows
+`000000`, `020301`, `021120`, `222222` and every diagonal A–C is fold-free of degree +1 and satisfies NC, yet every
+lane map meeting the witness's time conditions crosses at vertex 0, so it has no witness
+(`Examples.sixSlotSweep_not_noRetreatPoint`). An eight-slot sweepout of degree −1 on the same net does the same
+(`Examples.eightSlotSweep_not_noRetreatPoint`). -/
 def NCSufficesPoint : Prop :=
   ∀ (n : ℕ) (N : Net n) (c : ℕ) (S : EdgeSweep N c), S.FoldFree → S.NC → S.NoRetreatPoint
 
 /-- NC suffices: a fold-free sweepout with NC that keeps its constant rows at their vertices has no retreat.
 
 Stated as a GUESS; NC with `KeepsVertices` and `NoRetreat` agree on the 2,456 movies (MEASURED). Equivalent to
-`NCSufficesPoint` by trimming (a hand proof; not in Lean). REFUTED by the same six-slot sweepout, which also keeps
-its constant rows at their vertices (checked by the same transcription; the negation is not yet in Lean). -/
+`NCSufficesPoint` by trimming (a hand proof; not in Lean). REFUTED in Lean by `not_NCSuffices` (in
+`Chambers.Examples.NCInsufficient`): the same six-slot sweepout also keeps its constant rows at their vertices
+(`Examples.sixSlotSweep_keepsVertices`). -/
 def NCSuffices : Prop :=
   ∀ (n : ℕ) (N : Net n) (c : ℕ) (S : EdgeSweep N c), S.FoldFree → S.NC → S.KeepsVertices → S.NoRetreat
 
