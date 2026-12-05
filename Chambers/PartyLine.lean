@@ -129,7 +129,8 @@ Stated as a GUESS; NC and `NoRetreatPoint` agree on the 2,456 movies (MEASURED).
 `000000`, `020301`, `021120`, `222222` and every diagonal A–C is fold-free of degree +1 and satisfies NC, yet every
 lane map meeting the witness's time conditions crosses at vertex 0, so it has no witness
 (`Examples.sixSlotSweep_not_noRetreatPoint`). An eight-slot sweepout of degree −1 on the same net does the same
-(`Examples.eightSlotSweep_not_noRetreatPoint`). -/
+(`Examples.eightSlotSweep_not_noRetreatPoint`), but only under the signed reading of rows used here: two of its rows
+run against its sign, and with those two reversed it has a witness (MEASURED). -/
 def NCSufficesPoint : Prop :=
   ∀ (n : ℕ) (N : Net n) (c : ℕ) (S : EdgeSweep N c), S.FoldFree → S.NC → S.NoRetreatPoint
 

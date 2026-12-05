@@ -15,7 +15,11 @@ lane 0. Around vertex 0 the bands come in the order `02, 03, 01`, so the chords 
 Eight slots, rows `00000000, 03020100, 00020103, 01020003, 01020300, 01120300, 01122300, 31122333, 33333333`, every
 diagonal `A–C`: degree `−1`, each face covered once. No face is covered before row 1, so on band `02` the gap of time 1
 beside row 1's passage `0 → 2` is not an outer gap, and the lane on its other side is row 1's passage `2 → 0`, one lane
-lower. The chords of row 1's turns `3 → 0 → 2` and `2 → 0 → 1` then interleave.
+lower. The chords of row 1's turns `3 → 0 → 2` and `2 → 0 → 1` then interleave. This obstruction uses the signed
+reading of rows that `NRWitness` formalizes, each row in its given direction with the region swept so far on its left
+for degree `−1`: rows 1 and 2 run against that sign, and reversing exactly those two rows gives a sweepout with the
+same covered sets that has a witness (MEASURED, not in Lean). Read without signs, the eight-slot sweepout is not a
+counterexample.
 
 Ports at a vertex are compared through their keys; a key depends on the lane map only through the lane of its own
 passage (`portKey_const`), so the keys are computed for each value that lane can take.
@@ -202,7 +206,7 @@ theorem eightSlotSweep_keys :
   decide +kernel
 
 /-- The eight-slot sweepout has no witness: with `σ = −1`, the chords of `(1,1) → (1,2)` and `(1,3) → (1,4)` at
-vertex 0 interleave. -/
+vertex 0 interleave. This holds under the signed reading of rows only (see the module docstring). -/
 theorem eightSlotSweep_not_noRetreatPoint : ¬ eightSlotSweep.NoRetreatPoint := by
   rintro ⟨σ, hσ, ⟨w⟩⟩
   obtain rfl := eightSlotSweep_sign hσ
