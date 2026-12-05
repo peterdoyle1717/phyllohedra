@@ -3,9 +3,9 @@ import Chambers.Net
 /-!
 # Example nets and counterfeits
 
-The tetrahedron, the octahedron, the 5-vertex net (`K₅` less the edge `01`) and the 8-vertex net of the check8
-sweepout are nets; so are the tetrahedron with its faces listed in another order and its mirror. Each counterfeit
-fails the named condition; the two isolating ones fail only it.
+The tetrahedron, the octahedron, the 5-vertex net (`K₅` less the edge `01`), the 8-vertex net of the check8
+sweepout and the octagonal bipyramid are nets; so are the tetrahedron with its faces listed in another order and its
+mirror. Each counterfeit fails the named condition; the two isolating ones fail only it.
 -/
 
 namespace Chambers.Examples
@@ -30,6 +30,12 @@ def eightFaces : List (Tri 8) :=
   [(3, 2, 1), (3, 4, 0), (3, 1, 4), (6, 0, 5), (1, 6, 5), (7, 0, 6), (1, 7, 6), (1, 2, 7), (7, 3, 0), (2, 3, 7),
     (4, 1, 0), (0, 1, 5)]
 
+/-- The octagonal bipyramid's faces: apexes `0` and `9`, equator `1, …, 8`, faces `(0, i, i + 1)` and
+`(9, i + 1, i)`, `i` from 1 to 8, `8 + 1` read as `1`. -/
+def bipyr8Faces : List (Tri 10) :=
+  [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5), (0, 5, 6), (0, 6, 7), (0, 7, 8), (0, 8, 1),
+    (9, 2, 1), (9, 3, 2), (9, 4, 3), (9, 5, 4), (9, 6, 5), (9, 7, 6), (9, 8, 7), (9, 1, 8)]
+
 /-- The tetrahedron's faces in another order. -/
 def tetraPermFaces : List (Tri 4) := [(2, 1, 3), (2, 0, 1), (0, 3, 1), (0, 2, 3)]
 
@@ -40,6 +46,8 @@ def octa : Net 6 := Net.ofCheck octaFaces 0 (by decide +kernel)
 def five : Net 5 := Net.ofCheck fiveFaces 0 (by decide +kernel)
 
 def eight : Net 8 := Net.ofCheck eightFaces 0 (by decide +kernel)
+
+def bipyr8 : Net 10 := Net.ofCheck bipyr8Faces 0 (by decide +kernel)
 
 def tetraPerm : Net 4 := Net.ofCheck tetraPermFaces 0 (by decide +kernel)
 
@@ -52,6 +60,8 @@ theorem octa_isNet : ∃ N : Net 6, N.faces = octaFaces := ⟨octa, rfl⟩
 theorem five_isNet : ∃ N : Net 5, N.faces = fiveFaces := ⟨five, rfl⟩
 
 theorem eight_isNet : ∃ N : Net 8, N.faces = eightFaces := ⟨eight, rfl⟩
+
+theorem bipyr8_isNet : ∃ N : Net 10, N.faces = bipyr8Faces := ⟨bipyr8, rfl⟩
 
 theorem tetraPermFaces_perm : tetraPermFaces.Perm tetraFaces := by decide +kernel
 

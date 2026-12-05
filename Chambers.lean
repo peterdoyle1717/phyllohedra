@@ -7,8 +7,11 @@ import Chambers.Examples.Orders
 import Chambers.Hex.Surface
 import Chambers.Hex.Length
 import Chambers.Hex.Sweepout
+import Chambers.Hex.Fill
+import Chambers.NoRetreat
 import Chambers.PartyLine
 import Chambers.Examples.HexChecks
+import Chambers.Examples.NoRetreat
 
 /-!
 # Chambers
