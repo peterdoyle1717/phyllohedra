@@ -15,6 +15,7 @@ import Chambers.Examples.HexChecks
 import Chambers.Examples.NoRetreat
 import Chambers.Examples.NCInsufficient
 import Chambers.NetFacts
+import Chambers.Energy
 
 /-!
 # Chambers
