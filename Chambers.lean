@@ -22,6 +22,9 @@ import Chambers.Homology
 import Chambers.Ring
 import Chambers.Strips
 import Chambers.OrderSweep
+import Chambers.OrderWitness
+import Chambers.OrderTheorem
+import Chambers.Examples.OrderSweep
 
 /-!
 # Chambers

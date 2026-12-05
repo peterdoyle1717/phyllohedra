@@ -98,7 +98,8 @@ def NRAttains (N : Net n) (x : ℝ≥0∞) : Prop := ∃ c : ℕ, (c : ℝ≥0�
 /-- The order theorem: an order good at `c` gives a sweepout of length `c` with no retreat. (Its converse half,
 `c_α` as an infimum over monotone sweepouts by tight curves, is not stated here.)
 
-PROVED in the report, version 54, accepted by two of the five readers; not proved here. -/
+PROVED in the report, version 54, accepted by two of the five readers; proved in Lean as `Net.orderTheorem`
+(Chambers/OrderTheorem.lean). -/
 def OrderTheorem (N : Net n) : Prop :=
   ∀ (c : ℕ) (σ : Order n), N.GoodAt σ c → ∃ S : EdgeSweep N c, S.NoRetreat
 
