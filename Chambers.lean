@@ -21,6 +21,7 @@ import Chambers.Cap
 import Chambers.Homology
 import Chambers.Ring
 import Chambers.Strips
+import Chambers.OrderSweep
 
 /-!
 # Chambers
