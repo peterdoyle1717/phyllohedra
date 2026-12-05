@@ -140,7 +140,7 @@ private theorem mem_dirEdges_of_edge (hS : S.ValidFamily) {π : S.Pass} {v x : F
     exact N.dirEdges_symm _ hm
 
 /-- The port key at `v` of a passage along `{v, x}`. -/
-private theorem portKey_of_edge (lane : S.Pass → ℕ) {π : S.Pass} {v x : Fin n}
+theorem portKey_of_edge (lane : S.Pass → ℕ) {π : S.Pass} {v x : Fin n}
     (h : π.edge = (min v x, max v x)) :
     S.portKey lane v π = N.nbrPos v x * (c * (S.T + 1) + 1) +
       (if v < x then S.passCount (min v x) (max v x) - 1 - lane π else lane π) := by
@@ -520,7 +520,7 @@ private theorem nextOffset_le (p : S.Pass) : S.nextOffset p ≤ c := by
     omega
 
 /-- Distinct passages of a row have distinct next passages. -/
-private theorem nextPass_inj {p q : S.Pass} (h : S.nextPass p = S.nextPass q) : p = q := by
+theorem nextPass_inj {p q : S.Pass} (h : S.nextPass p = S.nextPass q) : p = q := by
   have hrow : p.1.1 = q.1.1 := by
     have h' := congrArg (fun r : S.Pass => r.1.1) h
     exact h'
@@ -560,7 +560,7 @@ private theorem nextPass_inj {p q : S.Pass} (h : S.nextPass p = S.nextPass q) : 
     exact q.2 hpause
 
 /-- The four ports at `v` of two turns at `v` have distinct keys. -/
-private theorem BandWitness.keys_ne4 (hS : S.ValidFamily) {σ : ℤ} (w : S.BandWitness σ) {v : Fin n}
+theorem BandWitness.keys_ne4 (hS : S.ValidFamily) {σ : ℤ} (w : S.BandWitness σ) {v : Fin n}
     {p q : S.Pass} (hpq : p ≠ q) (hpv : p.dst = v) (hqv : q.dst = v) :
     S.portKey w.lane v p ≠ S.portKey w.lane v q ∧
       S.portKey w.lane v p ≠ S.portKey w.lane v (S.nextPass q) ∧

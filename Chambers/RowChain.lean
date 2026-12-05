@@ -62,7 +62,7 @@ private theorem Tri.bdry_of_faceMatch {x f : Tri n} (h : faceMatch x f ≠ 0) (e
   · exact absurd rfl h
 
 /-- A triangle matching a face has the face's vertices. -/
-private theorem Tri.verts_of_faceMatch {x f : Tri n} (h : faceMatch x f ≠ 0) : x.verts = f.verts := by
+theorem Tri.verts_of_faceMatch {x f : Tri n} (h : faceMatch x f ≠ 0) : x.verts = f.verts := by
   obtain ⟨a, b, d⟩ := x
   obtain ⟨p, q, r⟩ := f
   simp only [faceMatch] at h
