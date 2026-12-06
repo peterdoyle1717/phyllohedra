@@ -26,6 +26,7 @@ import Chambers.OrderWitness
 import Chambers.OrderTheorem
 import Chambers.Examples.OrderSweep
 import Chambers.CellHomology
+import Chambers.SameChain.Domain
 
 /-!
 # Chambers
