@@ -29,6 +29,9 @@ import Chambers.CellHomology
 import Chambers.SameChain.Domain
 import Chambers.SameChain.Fiber
 import Chambers.SameChain.Classes
+import Chambers.SameChain.Witness
+import Chambers.SameChain.Noncross
+import Chambers.SameChain.Target
 
 /-!
 # Chambers
