@@ -74,12 +74,13 @@ def sigma : ℤ := match N.faces with
   | [] => 1
   | f :: _ => S.signedCount f
 
-/-- C1. -/
+/-- C1: the old-label triangles of the two triangles of the square at strip `t`, slot `i` (`false`, then `true`) are
+the two triangles of `S.square t i`, in that order. -/
 theorem labTri_square (t : Fin S.T) (i : Fin c) :
     [S.labTri (.sq t i false), S.labTri (.sq t i true)] = S.square t i := by
   rcases hd : S.diag t i with _ | _ <;> simp [labTri, cell, square, squareTriangles, lab, hd]
 
-/-- C2. -/
+/-- C2: a fold-free sweepout is fold-free with the sign `S.sigma`. -/
 theorem sigma_spec (hS : S.FoldFree) : S.FoldFreeSign S.sigma := by
   refine ⟨hS, fun g hg => ?_⟩
   obtain ⟨f, rest, hfr⟩ := List.exists_cons_of_ne_nil N.faces_ne_nil
@@ -207,7 +208,8 @@ theorem scE_labTri_mem_triangles (t : Fin S.T) (i : Fin c) (h : Bool) :
   rw [← S.labTri_square t i]
   cases h <;> simp
 
-/-- C4. -/
+/-- C4: a triangle `τ` of the domain is a copy (`isCopy τ = true`) exactly when it is `copy? f` for some face `f` of
+the net. -/
 theorem isCopy_iff (hS : S.FoldFree) (τ : DT S.T c) :
     S.isCopy τ = true ↔ ∃ f ∈ N.faces, S.copy? f = some τ := by
   constructor
@@ -679,7 +681,7 @@ theorem fiberPath_spec (hS : S.FoldFree) {a b : Fin n} (hab : (a, b) ∈ N.uedge
     · simpa using h2
     · simpa using (hinv (k + 1) (by omega)).1
 
-/-- D2. -/
+/-- D2: every side of a copy is kept. -/
 theorem copy_sides_kept (hS : S.FoldFree) {τ : DT S.T c} (hτ : S.isCopy τ = true) :
     ∀ e ∈ S.sides τ, S.kept e = true := by
   intro e he

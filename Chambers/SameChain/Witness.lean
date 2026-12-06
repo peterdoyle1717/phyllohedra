@@ -36,6 +36,8 @@ def repTauG (a b : Fin n) (k : ℕ) : ℕ :=
       fun q => if inGap S.sigma q (k - 1) = k then (q.1.1 : ℕ) else (q.1.1 : ℕ) + 1
   else S.repTauF (N.faceOf b a)
 
+/-- The repair's row `t` changes label from slot `i` to slot `next i` (a passage) exactly when the row edge `H t i` is
+kept. -/
 theorem pass_iff (hS : S.FoldFree) (t : Fin (S.T + 1)) (i : Fin c) :
     S.sameChainRepair.row t i ≠ S.sameChainRepair.row t (next i) ↔ S.kept (.H t i) = true := by
   rw [S.row_eq t i, S.row_eq t (next i)]
@@ -117,6 +119,8 @@ theorem scJ_edge_mem (hS : S.FoldFree) (p : S.sameChainRepair.Pass) :
   subst this
   exact ⟨hab, he⟩
 
+/-- The `H` key of a passage `p` of the repair lies on the fiber path of its edge, and the lane of `p` is the index of
+that key among the `H` nodes of the fiber path. -/
 theorem repLane_eq (hS : S.FoldFree) (p : S.sameChainRepair.Pass) :
     DE.H p.1.1 p.1.2 ∈ S.fiberPath p.edge.1 p.edge.2 ∧
       S.repLane p = ((S.fiberPath p.edge.1 p.edge.2).filter DE.isH).idxOf (DE.H p.1.1 p.1.2) := by
@@ -163,12 +167,14 @@ theorem scJ_passCount (hS : S.FoldFree) {a b : Fin n} (hab : (a, b) ∈ N.uedges
       exact (S.scJ_pair_eq hS ⟨(t, i), (S.pass_iff hS t i).mpr hk⟩ hab he).symm
     | _ => simp [DE.isH] at hisH
 
+/-- The lane of a passage is less than the number of passages along its edge. -/
 theorem repLane_lt (hS : S.FoldFree) (p : S.sameChainRepair.Pass) :
     S.repLane p < S.sameChainRepair.passCount p.edge.1 p.edge.2 := by
   obtain ⟨hmem, hH⟩ := S.scJ_edge_mem hS p
   rw [(S.repLane_eq hS p).2, S.scJ_passCount hS (a := p.edge.1) (b := p.edge.2) hmem]
   exact List.idxOf_lt_length_of_mem (List.mem_filter.mpr ⟨hH, rfl⟩)
 
+/-- Two passages along one edge with the same lane are equal. -/
 theorem repLane_inj (hS : S.FoldFree) (p q : S.sameChainRepair.Pass) (he : p.edge = q.edge)
     (hl : S.repLane p = S.repLane q) : p = q := by
   have hp := S.repLane_eq hS p
@@ -179,6 +185,7 @@ theorem repLane_inj (hS : S.FoldFree) (p q : S.sameChainRepair.Pass) (he : p.edg
   simp only [DE.H.injEq] at h
   exact Subtype.ext (Prod.ext h.1 h.2)
 
+/-- A face `f` of the net is covered by the repair before time `t` exactly when `repTauF f ≤ t`. -/
 theorem repTauF_spec (hS : S.FoldFree) : ∀ f ∈ N.faces, ∀ t : Fin (S.sameChainRepair.T + 1),
     (S.sameChainRepair.coveredBefore t f ↔ S.repTauF f ≤ (t : ℕ)) := by
   intro f hf t
@@ -202,6 +209,7 @@ theorem repTauF_spec (hS : S.FoldFree) : ∀ f ∈ N.faces, ∀ t : Fin (S.sameC
     rw [← S.labTri_square]
     cases h0 <;> simp
 
+/-- For a face `f` with the directed edge `(a, b)`, `a < b`, gap `0` of the band `{a, b}` has the time of `f`. -/
 theorem repTauG_left (hS : S.FoldFree) : ∀ f ∈ N.faces, ∀ a b, a < b → (a, b) ∈ f.dirEdges →
     S.repTauG a b 0 = S.repTauF f := by
   have _hS := hS
@@ -680,6 +688,8 @@ theorem scJ_fiber (hS : S.FoldFree) {a b : Fin n} (hab : (a, b) ∈ N.uedges) :
       rw [← S.scJ_inTri hab' hm' hm2' hne2 honk (hon _ (List.getElem_mem _)), hcross, Prod.fst_swap]
       exact hlab
 
+/-- For a face `f` with the directed edge `(b, a)`, `a < b`, the last gap of the band `{a, b}`, gap `passCount a b`, has
+the time of `f`. -/
 theorem repTauG_right (hS : S.FoldFree) : ∀ f ∈ N.faces, ∀ a b, a < b → (b, a) ∈ f.dirEdges →
     S.repTauG a b (S.sameChainRepair.passCount a b) = S.repTauF f := by
   intro f hf a b hlt hba
@@ -690,6 +700,7 @@ theorem repTauG_right (hS : S.FoldFree) : ∀ f ∈ N.faces, ∀ a b, a < b → 
   rw [← ht, ← N.faceOf_eq_of_mem hf hba]
   simp only [repTauF, hend rfl]
 
+/-- A passage `p` of row `t`, in lane `repLane p`: its in-gap has time `t` and its out-gap time `t + 1`. -/
 theorem repTauG_lane (hS : S.FoldFree) (p : S.sameChainRepair.Pass) :
     S.repTauG p.edge.1 p.edge.2 (inGap S.sigma p (S.repLane p)) = (p.1.1 : ℕ) ∧
       S.repTauG p.edge.1 p.edge.2 (outGap S.sigma p (S.repLane p)) = (p.1.1 : ℕ) + 1 := by

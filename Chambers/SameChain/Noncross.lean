@@ -288,7 +288,8 @@ private theorem scK_mod_facts {k m : ℕ} (hk : k < m) (hm : 3 ≤ m) :
     · rw [Nat.mod_eq_of_lt h]; omega
     · rw [show k + 1 = m by omega, Nat.mod_self]; omega
 
-/-- H1 (Opus `zWalk_cross`; Sol `dual_word`, fourth conjunct). -/
+/-- H1 (Opus `zWalk_cross`; Sol `dual_word`, fourth conjunct): node `k` of `Z_v` lies in two distinct triangles, one
+shared with node `k - 1` and one with node `k + 1` (indices modulo the length of `Z_v`). -/
 theorem zWalk_cross (hS : S.FoldFree) (v : Fin n) (k : ℕ) (hk : k < (S.zWalk v).length) :
     ∃ τ τ', τ ≠ τ' ∧ (S.zWalk v)[k] ∈ S.sides τ ∧ (S.zWalk v)[k] ∈ S.sides τ' ∧
       (S.zWalk v)[(k + 1) % (S.zWalk v).length]'(Nat.mod_lt _ (by omega)) ∈ S.sides τ' ∧
@@ -441,7 +442,9 @@ private theorem scK_band_keys (hS : S.FoldFree) {v y : Fin n} (hvy : (v, y) ∈ 
     rw [hkey p hp, hkey q hq, if_pos hyv', if_pos hyv']
     omega
 
-/-- H2 (Opus `zWalk_keys`; Sol `dual_word`, first three and fifth conjuncts). -/
+/-- H2 (Opus `zWalk_keys`; Sol `dual_word`, first three and fifth conjuncts): `Z_v` has no repetition and consists of
+the kept edges with an end of new label `v`; its `H` keys, in order, are those of a list of the passages of the repair
+with an end at `v`, each once, whose port keys at `v` increase up to rotation. -/
 theorem zWalk_keys (hS : S.FoldFree) (v : Fin n) :
     (S.zWalk v).Nodup ∧ (∀ e, e ∈ S.zWalk v ↔ S.kept e = true ∧ (S.newLab (S.ends e).1 = v ∨ S.newLab (S.ends e).2 = v)) ∧
     ∃ L : List S.sameChainRepair.Pass, L.Nodup ∧ (∀ p, p ∈ L ↔ (p.src = v ∨ p.dst = v)) ∧
@@ -797,7 +800,9 @@ theorem scL_row_one (t : Fin (S.T + 1)) (i : Fin c) {m : ℕ} (hmc : m < c) {k0 
     exact hne (scL_slotAdd_inj (by omega) (by omega) h).symm
   · intro h; simp only [Finset.mem_range] at h; omega
 
-/-- H5 (new; Sol `turn_filling`'s chain): the cycle `α* + Q` of a turn. -/
+/-- H5 (new; Sol `turn_filling`'s chain): the cycle `α* + Q` of a turn: a mod 2 cycle `z` of the domain equal, on the
+nodes of `Z_v` (`v = p.dst`), to the indicator of the `H` keys of `p` and `nextPass p`, and vanishing on every edge at a
+vertex of the stretch of another passage into `v`. -/
 theorem turn_cycle (hS : S.FoldFree) (p : S.sameChainRepair.Pass) :
     ∃ z : DE S.T c → ZMod 2, S.cx.d1 *ᵥ z = 0 ∧
       (∀ k (hk : k < (S.zWalk p.dst).length), z (S.zWalk p.dst)[k] =
@@ -1127,7 +1132,8 @@ theorem scL_walk_bits (hS : S.FoldFree) (v : Fin n) (z : DE S.T c → ZMod 2) (A
   simp only [dif_pos hk]
   exact ⟨h2 k hk, hclosed k hk⟩
 
-/-- H6. -/
+/-- H6: the repair, with the lanes `repLane`, is `Noncross`: the chords joining consecutive passages of its rows do not
+cross around their common vertex. -/
 theorem repair_noncross (hS : S.FoldFree) : S.sameChainRepair.Noncross S.repLane := by
   unfold Noncross
   intro v p q hpq hpv hqv
@@ -1240,7 +1246,7 @@ theorem repair_noncross (hS : S.FoldFree) : S.sameChainRepair.Noncross S.repLane
   have hconn : ∀ j (hj : j < L.length), ∃ k, ∃ hk : k < (S.zWalk p.dst).length,
       (S.zWalk p.dst)[k] = DE.H L[j].1.1 L[j].1.2 ∧ A (T' k) = Ab j := by
     intro j hj
-    have hjF : j < ((S.zWalk p.dst).filter DE.isH).length := 
+    have hjF : j < ((S.zWalk p.dst).filter DE.isH).length :=
       lt_of_lt_of_eq hj ((List.length_map _).symm.trans (congrArg List.length hLW))
     obtain ⟨k, hk, hk1, hk2⟩ := scL_filter_idx DE.isH (S.zWalk p.dst) j hjF
     refine ⟨k, hk, ?_, ?_⟩

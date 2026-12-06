@@ -559,7 +559,8 @@ theorem singleton_potential (hS : S.FoldFree) (v : Fin n) :
     revert a i; decide
   · exact ⟨0, fun x hx => absurd ⟨x, hx⟩ hex⟩
 
-/-- E4 (Opus `not_joined`; Sol `forcing_distinct`): from E3, a potential is constant on a class. -/
+/-- E4 (Opus `not_joined`; Sol `forcing_distinct`): anchored vertices with different old labels are not joined.
+(Proof: a potential of a singleton cut, E3, is constant on a class.) -/
 theorem not_joined (hS : S.FoldFree) {x y : DV S.T c} (hx : S.Anchored x) (hy : S.Anchored y)
     (h : S.lab x ≠ S.lab y) : ¬ S.Joined x y := by
   intro hj
@@ -650,7 +651,7 @@ theorem joined_corner (hS : S.FoldFree) (x : DV S.T c) : ∃ w ∈ S.cornerList,
         · simpa [he] using (S.scH_pair_of_unkept hk).1
       exact ⟨w, hw, Relation.ReflTransGen.head hzy hyw⟩
 
-/-- E6. -/
+/-- E6: a vertex joined to an anchored vertex `w` has new label `lab w`, the old label of `w`. -/
 theorem newLab_eq (hS : S.FoldFree) {x w : DV S.T c} (hw : S.Anchored w) (h : S.Joined x w) :
     S.newLab x = S.lab w := by
   obtain ⟨w₀, hw₀, hxw₀⟩ := S.joined_corner hS x
@@ -699,7 +700,7 @@ theorem scH_labTable_eq : S.labTable = S.allDV.map fun x => (x, S.newLab x) := b
   simp only [labTable, scH_decide_not_mem_keptList]
   rfl
 
-/-- E7. -/
+/-- E7: row `t` of the repair at slot `i` is the new label of the grid vertex `(t, i)`. -/
 theorem row_eq (t : Fin (S.T + 1)) (i : Fin c) : S.sameChainRepair.row t i = S.newLab (.grid t i) := by
   show (S.labTable.lookup (DV.grid t i)).getD (S.row t i) = _
   rw [S.scH_labTable_eq, scH_lookup_map _ (S.scH_mem_allDV _), Option.getD_some]
@@ -931,7 +932,7 @@ private theorem scI_coverCount (hS : S.FoldFree) {f : Tri n} (hf : f ∈ N.faces
     S.sameChainRepair.coverCount f = S.coverCount f :=
   scI_filter_length (S.scI_map_triangles hS hf)
 
-/-- F3. -/
+/-- F3: the repair is fold-free with the sign `S.sigma` of `S`. -/
 theorem repair_foldFreeSign (hS : S.FoldFree) : S.sameChainRepair.FoldFreeSign S.sigma := by
   have hS' := hS
   obtain ⟨⟨⟨hrow, -, -, hstep, hspan⟩, hdeg⟩, hcov⟩ := hS'
