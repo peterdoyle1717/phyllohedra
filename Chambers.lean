@@ -28,6 +28,7 @@ import Chambers.Examples.OrderSweep
 import Chambers.CellHomology
 import Chambers.SameChain.Domain
 import Chambers.SameChain.Fiber
+import Chambers.SameChain.Classes
 
 /-!
 # Chambers
