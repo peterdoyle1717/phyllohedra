@@ -34,6 +34,9 @@ import Chambers.SameChain.Noncross
 import Chambers.SameChain.Target
 import Chambers.Seq
 import Chambers.Seq.Serialization
+import Chambers.Seq.PC.Main
+import Chambers.Seq.OneSlot
+import Chambers.Seq.Corollary
 import Chambers.Examples.Seq
 
 /-!
