@@ -33,6 +33,7 @@ import Chambers.SameChain.Witness
 import Chambers.SameChain.Noncross
 import Chambers.SameChain.Target
 import Chambers.Seq
+import Chambers.Seq.Serialization
 import Chambers.Examples.Seq
 
 /-!
