@@ -37,6 +37,8 @@ import Chambers.Seq.Serialization
 import Chambers.Seq.PC.Main
 import Chambers.Seq.OneSlot
 import Chambers.Seq.Corollary
+import Chambers.Existence
+import Chambers.Seq.Within
 import Chambers.Examples.Seq
 
 /-!
