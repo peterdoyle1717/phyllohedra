@@ -40,6 +40,7 @@ import Chambers.Seq.Corollary
 import Chambers.Existence
 import Chambers.Seq.Within
 import Chambers.Seq.OrderTarget
+import Chambers.SixNet.Lower
 import Chambers.Examples.Seq
 
 /-!
