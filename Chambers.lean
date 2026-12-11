@@ -43,6 +43,7 @@ import Chambers.Seq.Within
 import Chambers.Seq.OrderTarget
 import Chambers.SixNet.Lower
 import Chambers.SixNet.Theorem
+import Chambers.Hex.SixNet
 import Chambers.Examples.Seq
 
 /-!
