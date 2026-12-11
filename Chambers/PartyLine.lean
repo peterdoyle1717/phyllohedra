@@ -27,7 +27,8 @@ variable {n : ℕ}
 /-- The edge-loop theorem: the hex circumference is the discrete circumference, the least length of a sweepout by
 edge loops.
 
-PROVED in the report, version 54, accepted by two of the five readers; not proved here. -/
+PROVED in the report, version 54, accepted by two of the five readers; in Lean only `≤` is proved
+(`Filled.hexC_le_cDisc`, Chambers/Hex/Filled.lean). -/
 def EdgeLoopTheorem (N : Net n) : Prop := hexC N = ((cDisc N : ℕ∞) : ℝ≥0∞)
 
 /-- Simple, monotone, side-parallel sweepouts come within every `ε > 0` of the hex circumference.
@@ -53,18 +54,21 @@ def HexLenIntrinsic (N : Net n) : Prop :=
   ∀ γ : C(I, N.Pt), hexLen ⇑γ =
     ⨆ p : ℕ × {u : ℕ → I // Monotone u}, ∑ i ∈ Finset.range p.1, hexDist (γ (p.2.1 i)) (γ (p.2.1 (i + 1)))
 
-/-- No constant map from the sphere to the surface is homotopic to a homeomorphism.
+/-- A map covers the surface once exactly when it is homotopic to a homeomorphism (Hopf's theorem).
 
 TARGET; not proved here. -/
-def ConstNotCovering (N : Net n) : Prop :=
-  ∀ (p : N.Pt) (h : S2 ≃ₜ N.Pt), ¬ (ContinuousMap.const S2 p).Homotopic (h : C(S2, N.Pt))
+def CoversOnceIffHomotopic (N : Net n) : Prop :=
+  ∀ G : C(S2, N.Pt), CoversOnce G ↔ ∃ h : S2 ≃ₜ N.Pt, G.Homotopic (h : C(S2, N.Pt))
 
-/-- No map covering twice, a homeomorphism after `z ↦ z²` on the latitude circles (`sphereSq`), is homotopic to a
-homeomorphism.
+/-- No constant map from the sphere to the surface covers it once.
+
+Proved in Lean as `Filled.not_coversOnce_const` (Chambers/Hex/Filled.lean). -/
+def ConstNotCovering (N : Net n) : Prop := ∀ p : N.Pt, ¬ CoversOnce (ContinuousMap.const S2 p)
+
+/-- No map covering twice, a homeomorphism after `z ↦ z²` on the latitude circles (`sphereSq`), covers once.
 
 TARGET; not proved here. -/
-def DoubleNotCovering (N : Net n) : Prop :=
-  ∀ h h' : S2 ≃ₜ N.Pt, ¬ ((h : C(S2, N.Pt)).comp sphereSq).Homotopic (h' : C(S2, N.Pt))
+def DoubleNotCovering (N : Net n) : Prop := ∀ h : S2 ≃ₜ N.Pt, ¬ CoversOnce ((h : C(S2, N.Pt)).comp sphereSq)
 
 /-- The surface of a net is a 2-sphere.
 

@@ -1,4 +1,4 @@
-import Chambers.Hex.Length
+import Chambers.Hex.Fill
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
@@ -8,8 +8,8 @@ import Mathlib.Topology.Homotopy.Basic
 /-!
 # Sweepouts in the hex metric
 
-A sweepout is a map `G` from the round 2-sphere to the surface that covers it once (it is homotopic to a
-homeomorphism; for maps between 2-spheres this is degree `±1`, by Hopf's theorem, not formalized here). Read in polar
+A sweepout is a map `G` from the round 2-sphere to the surface that covers it once: some sweepout by edge loops
+approximates it simplicially (this is degree `±1`, by simplicial approximation, not formalized here). Read in polar
 coordinates `(t, s)`, `t` the time and `s` the parameter of the curve, it is a family of closed curves, constant at
 `t = 0` and `t = 1`, each of finite hex length, the length varying continuously with `t`. The hex circumference
 `hexC` is the least longest curve over all sweepouts.
@@ -208,12 +208,19 @@ theorem sphereSq_polar (t s : I) : sphereSq (polar (t, s)) = polarDouble (t, s) 
 
 /-! ## Sweepouts -/
 
+/-- `G` covers the surface once, with either sign: some sweepout `W` by edge loops (signed count `1` on every face, or
+`-1` on every face) approximates it simplicially: at every point of the sphere, the vertices of the face, edge or vertex
+that carries the filled-in map's value are among those that carry `G`'s. -/
+def CoversOnce {N : Net n} (G : C(S2, N.Pt)) : Prop :=
+  ∃ (c : ℕ) (hc : 0 < c) (W : EdgeSweep N c) (hT : 0 < W.T), W.IsSweep ∧
+    ∀ (t s : I) (v : Fin n), 0 < fillPath W hc hT t s v → 0 < (G (polar (t, s)) : Fin n → ℝ) v
+
 /-- A sweepout of the surface of `N` in the hex metric. -/
 structure HexSweepout (N : Net n) where
   /-- The map from the sphere. -/
   G : C(S2, N.Pt)
-  /-- `G` covers the surface once: it is homotopic to a homeomorphism (of either orientation). -/
-  coversOnce : ∃ h : S2 ≃ₜ N.Pt, G.Homotopic (h : C(S2, N.Pt))
+  /-- `G` covers the surface once, with either sign. -/
+  coversOnce : CoversOnce G
   /-- Every curve of the sweepout has finite hex length. -/
   lengthFinite : ∀ t : I, hexLen (fun s => G (polar (t, s))) ≠ ⊤
   /-- The hex length of the curve varies continuously with the time. -/

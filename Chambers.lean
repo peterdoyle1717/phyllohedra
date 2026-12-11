@@ -10,6 +10,7 @@ import Chambers.Hex.Sweepout
 import Chambers.Hex.Fill
 import Chambers.NoRetreat
 import Chambers.Trim
+import Chambers.Hex.Filled
 import Chambers.PartyLine
 import Chambers.Examples.HexChecks
 import Chambers.Examples.NoRetreat
