@@ -44,6 +44,7 @@ import Chambers.Seq.OrderTarget
 import Chambers.SixNet.Lower
 import Chambers.SixNet.Theorem
 import Chambers.Hex.SixNet
+import Chambers.Hex.EdgeLoop
 import Chambers.Examples.Seq
 
 /-!

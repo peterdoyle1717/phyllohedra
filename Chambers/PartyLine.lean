@@ -27,8 +27,7 @@ variable {n : ℕ}
 /-- The edge-loop theorem: the hex circumference is the discrete circumference, the least length of a sweepout by
 edge loops.
 
-PROVED in the report, version 54, accepted by two of the five readers; in Lean only `≤` is proved
-(`Filled.hexC_le_cDisc`, Chambers/Hex/Filled.lean). -/
+Proved in Lean for every net as `edgeLoopTheorem` (Chambers/Hex/EdgeLoop.lean). -/
 def EdgeLoopTheorem (N : Net n) : Prop := hexC N = ((cDisc N : ℕ∞) : ℝ≥0∞)
 
 /-- Simple, monotone, side-parallel sweepouts come within every `ε > 0` of the hex circumference.
@@ -114,8 +113,7 @@ def WithinOneStep (N : Net n) : Prop := ∃ c : ℕ, (c : ℝ≥0∞) ≤ hexC N
 
 /-- On a net with every degree at most 6, a sweepout with no retreat attains the hex circumference.
 
-PROVED in the report, version 54; proved in Lean from `EdgeLoopTheorem` (`sixNetAttained_of_edgeLoop` in
-Chambers/SixNet/Theorem.lean). -/
+Proved in Lean as `sixNetAttained` (Chambers/Hex/SixNet.lean). -/
 def SixNetAttained (N : Net n) : Prop := N.SixNet → NRAttains N (hexC N)
 
 /-- On every net with at most 14 vertices, a sweepout with no retreat attains the hex circumference.

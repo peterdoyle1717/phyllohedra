@@ -8,7 +8,7 @@ On a net with every degree at most 6, the least length of a sweepout by edge loo
 retreat, and the least length of a balanced row are equal (`Net.sixNet`). The lower bound is in
 `Chambers/SixNet/Lower.lean`, the upper bound in `Chambers/SixNet/Upper/`: some shortest balanced row bounds a region
 (`R203.RouteContour`), and the two sides of such a row peel without retreat. That the hex circumference is `cDisc`
-(`EdgeLoopTheorem`) is not proved here; with it, the 6-net theorem of the party line follows
+is `edgeLoopTheorem` (Chambers/Hex/EdgeLoop.lean); the 6-net theorem of the party line follows
 (`sixNetAttained_of_edgeLoop`).
 -/
 
