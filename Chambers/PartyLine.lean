@@ -110,7 +110,8 @@ def WithinOneStep (N : Net n) : Prop := ∃ c : ℕ, (c : ℝ≥0∞) ≤ hexC N
 
 /-- On a net with every degree at most 6, a sweepout with no retreat attains the hex circumference.
 
-PROVED in the report, version 54; not proved here. -/
+PROVED in the report, version 54; proved in Lean from `EdgeLoopTheorem` (`sixNetAttained_of_edgeLoop` in
+Chambers/SixNet/Theorem.lean). -/
 def SixNetAttained (N : Net n) : Prop := N.SixNet → NRAttains N (hexC N)
 
 /-- On every net with at most 14 vertices, a sweepout with no retreat attains the hex circumference.

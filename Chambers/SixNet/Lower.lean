@@ -392,14 +392,12 @@ theorem Net.balLen_le_cDisc (N : Net n) (h6 : N.SixNet) : N.balLen ≤ cDisc N :
   calc N.balLen ≤ (Net.rowLen (S.row t) : ℕ∞) := iInf₂_le _ ⟨c, S.row t, ht, rfl⟩
     _ ≤ c := by exact_mod_cast SixNetLower.rowLen_le _
 
-/-- TARGET, not proved here: the upper bound of the 6-net theorem in fold-free form. On a net with every degree at most
-6, some fold-free sweepout by edge loops is no longer than the least length of a balanced row. Its hand proof needs a
-shortest balanced walk bounding a region of deficit at least 6 (proved by hand so far only for lengths at most 7) and
-a fold-free peeling sweepout of that region's contour. -/
+/-- The upper bound of the 6-net theorem in fold-free form. On a net with every degree at most 6, some fold-free
+sweepout by edge loops is no longer than the least length of a balanced row. Proved as `Net.sixNetUpper`
+(Chambers/SixNet/Theorem.lean). -/
 def SixNetUpper (N : Net n) : Prop := N.SixNet → cFF N ≤ N.balLen
 
-/-- The discrete half of the 6-net theorem, conditional on the named target `SixNetUpper`: then
-`cNR N = cDisc N = balLen N`. The lower bound is `Net.balLen_le_cDisc`; `cNR = cFF` is the committed `cNR_eq_cFF`. -/
+/-- The discrete half of the 6-net theorem from `SixNetUpper`: then `cNR N = cDisc N = balLen N`. The lower bound is `Net.balLen_le_cDisc`; `cNR = cFF` is the committed `cNR_eq_cFF`. -/
 theorem sixNet_discreteHalf_of_upper (N : Net n) (h6 : N.SixNet) (hU : SixNetUpper N) :
     cNR N = cDisc N ∧ cDisc N = N.balLen := by
   have h1 := cDisc_le_cFF N
