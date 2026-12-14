@@ -122,10 +122,10 @@ instance (σ : ℤ) : Decidable (S.FoldFreeSign σ) := inferInstanceAs (Decidabl
 
 variable {S}
 
-/-- The gap of the band entered by the passage `p` at lane `ℓ`: the gap on the unswept side. -/
+/-- The gap on the swept side of the passage `p` at lane `ℓ`: its sweep time is the row of `p` (`tau_lane`). -/
 def inGap (σ : ℤ) (p : S.Pass) (ℓ : ℕ) : ℕ := if (p.src < p.dst ↔ σ = 1) then ℓ + 1 else ℓ
 
-/-- The gap of the band on the swept side of the passage `p` at lane `ℓ`. -/
+/-- The gap on the unswept side of the passage `p` at lane `ℓ`: its sweep time is one more than the row of `p`. -/
 def outGap (σ : ℤ) (p : S.Pass) (ℓ : ℕ) : ℕ := if (p.src < p.dst ↔ σ = 1) then ℓ else ℓ + 1
 
 variable (S)
