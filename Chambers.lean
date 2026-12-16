@@ -59,6 +59,7 @@ import Chambers.Grow.Start
 import Chambers.Grow.Pattern
 import Chambers.Grow.Sides
 import Chambers.Grow.Gap
+import Chambers.Grow.Cone
 
 /-!
 # Chambers
