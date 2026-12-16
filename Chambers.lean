@@ -57,6 +57,11 @@ import Chambers.Tube.Size
 import Chambers.Tube.Count
 import Chambers.Tube.Faces
 import Chambers.Tube.Low
+import Chambers.Tube.Star
+import Chambers.Tube.Side
+import Chambers.Tube.Pair
+import Chambers.Tube.Glue
+import Chambers.Tube.Fold
 import Chambers.Tube.OfRel
 import Chambers.Tube.Rel
 import Chambers.Tube.Turn
