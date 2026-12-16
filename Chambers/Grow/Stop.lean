@@ -50,6 +50,24 @@ theorem short_bound (hr : N.IsRow r) (hm : ∃ i, r i ≠ r (next i)) (hA : ∀ 
 
 end Row
 
+/-- Folding a walk over the one face at a slot with one face on the left leaves a pause. -/
+theorem Bounds.wind_fold_one (h : Bounds N c ρ A) (hc : 2 ≤ c) (ht : LeftTurn N ρ 1 s)
+    (hg : N.faceOf (ρ s) (ρ (s + 1)) ∈ A) : N.IsWinding (row c (push c ρ s (apex N ρ s)))
+      (fun f => if f ∈ A.erase (N.faceOf (ρ s) (ρ (s + 1))) then 1 else 0) := by
+  have ht' : apex N ρ s = ρ (s - 1) := ht
+  have hP := h.pushed.push hc ⟨s, rfl⟩ (w := apex N ρ s) (N.succAt_mem (h.edge s)) (h.edge s) (.inl ht')
+    (.inr ⟨h.edge s, rfl⟩) (.inr (.inl (ne_of_dir (dir_next (h.edge s)))))
+  refine winding_congr hP.wind fun f hf => ?_
+  have a1 : faceMatch (ρ s, apex N ρ s, ρ (s - 1)) f = 0 := by
+    rw [ht']; exact faceMatch_eq_zero_of_degenerate (N.distinct f hf) (.inr (.inl rfl))
+  have a2 := R183.positive_match_indicator (N.faceOf_spec (h.edge s)).1 (faceMatch_faceOf (h.edge s)) f hf
+  change (if f ∈ A then (1 : ℤ) else 0) - (0 + faceMatch (ρ s, apex N ρ s, ρ (s - 1)) f +
+    faceMatch (ρ s, ρ (s + 1), apex N ρ s) f) = _
+  rw [a1, show faceMatch (ρ s, ρ (s + 1), apex N ρ s) f = _ from a2]
+  by_cases k : f = N.faceOf (ρ s) (ρ (s + 1))
+  · subst k; simp [hg]
+  · simp [k]
+
 /-- **The ear.** A slot with one face on the left: without that face `A` lies beside a walk of `c − 1` steps. -/
 theorem Bounds.ear (h : Bounds N c ρ A) (h6 : N.SixNet) (hc : 3 ≤ c) (hl : N.balLen = c)
     (hδ : ∑ v ∈ interior N A (Net.SuppEdge (row c ρ)), N.deficit v ≤ 6) (ht : LeftTurn N ρ 1 s)
@@ -64,17 +82,7 @@ theorem Bounds.ear (h : Bounds N c ρ A) (h6 : N.SixNet) (hc : 3 ≤ c) (hl : N.
     (.inr ⟨h.edge s, rfl⟩) (.inr (.inl (ne_of_dir (dir_next (h.edge s)))))
   set σ := push c ρ s (apex N ρ s) with hσ
   have hrow : N.IsRow (row c σ) := fun i => by rw [row_next hP.per]; exact hP.near i.val
-  have hw : N.IsWinding (row c σ) (fun f => if f ∈ A.erase g then 1 else 0) := by
-    refine winding_congr hP.wind fun f hf => ?_
-    have a1 : faceMatch (ρ s, apex N ρ s, ρ (s - 1)) f = 0 := by
-      rw [ht']; exact faceMatch_eq_zero_of_degenerate (N.distinct f hf) (.inr (.inl rfl))
-    have a2 := R183.positive_match_indicator (N.faceOf_spec (h.edge s)).1 (faceMatch_faceOf (h.edge s)) f hf
-    change (if f ∈ A then (1 : ℤ) else 0) - (0 + faceMatch (ρ s, apex N ρ s, ρ (s - 1)) f +
-      faceMatch (ρ s, ρ (s + 1), apex N ρ s) f) = _
-    rw [a1, show faceMatch (ρ s, ρ (s + 1), apex N ρ s) f = _ from a2, ← hgdef]
-    by_cases k : f = g
-    · subst k; simp [hg]
-    · simp [k]
+  have hw : N.IsWinding (row c σ) (fun f => if f ∈ A.erase g then 1 else 0) := h.wind_fold_one (by omega) ht hg
   have hgv : g.verts = {ρ s, ρ (s + 1), ρ (s - 1)} := by
     rw [hgdef, verts_faceOf (h.edge s)]; unfold LeftTurn at ht; rw [← ht]; rfl
   have hoff : ∀ {u : ℤ}, ¬ (c : ℤ) ∣ u - s → ¬ (c : ℤ) ∣ u + 1 - s → Net.SuppEdge (row c σ) (ρ u) (ρ (u + 1)) := by
