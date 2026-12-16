@@ -272,12 +272,12 @@ theorem tube_ends (h0 : ht c b s₀ y₀ = l) (hcone : (linkOf N.faces (φ s₀ 
 
 end Grow.Strip
 
-/-- **Large 6-nets have tubes**, with the period `(g − b, b)` and the orientation sign 1. -/
-theorem exists_tube_per (N : Net n) (h6 : N.SixNet) {g : ℕ} (hg : N.balLen = g) (h3 : 3 ≤ g) (hg6 : g ≤ 6)
+/-- The strip that makes the tube, with its bounds. -/
+theorem exists_tube_strip (N : Net n) (h6 : N.SixNet) {g : ℕ} (hg : N.balLen = g) (h3 : 3 ≤ g) (hg6 : g ≤ 6)
     (hn : (if g = 3 then 9 else g ^ 2 - 1) ≤ n) :
-    ∃ (b T : ℕ) (Z : NetTube N (((g - b : ℕ) : ℤ), (b : ℤ)) T 1) (K₀ K₁ : Finset (Fin n)), b < g ∧ g ≤ T ∧ Z.Ends K₀ K₁ ∧
-      (2 * K₀.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
-      2 * K₁.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
+    ∃ (b : ℕ) (φ : ℤ → ℤ → Fin n) (l u : ℤ) (A B : Finset (Tri n)), Grow.Strip N g b φ l u A B ∧ Grow.Strip.Long N g b ∧
+      (2 * (Grow.Strip.piece N g b φ l A).card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
+      2 * (Grow.Strip.piece N g b (Grow.rev φ) (-u) B).card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
   have hn' : g ^ 2 ≤ n + 1 := by
     split_ifs at hn with k
     · subst k; omega
@@ -285,25 +285,32 @@ theorem exists_tube_per (N : Net n) (h6 : N.SixNet) {g : ℕ} (hg : N.balLen = g
   obtain ⟨b, Ψ, m, A₀, hbc, hC⟩ := exists_core h6 hg h3 hg6 hn'
   obtain ⟨φ, l, u, A, B, h⟩ := exists_strip hC h3 hbc h6 hg6 hg
   have hL : Strip.Long N g b := ⟨h6, hg, h3, hg6, hbc, hn⟩
-  obtain ⟨s₀, y₀, h0, hcone⟩ := h.cone0
-  have hR := h.reverse (Strip.pos hL) hbc.le
-  have hlong := h.long' hL
   have k0 := h.count hL
-  have k1 := hR.count hL
-  have a0 := h.cardA
-  have a1 := h.cardB
+  have k1 := (h.reverse (Strip.pos hL) hbc.le).count hL
   have hsq : 9 ≤ g ^ 2 := by nlinarith
   have hbound : ∀ K C : ℕ, 2 * K + g ≤ C + 2 → (C ≤ if b = 0 then g ^ 2 + 2 * g - 4 else g ^ 2 - 2) →
       2 * K ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
     intro K C k1 k2
     split_ifs at k2 ⊢ <;> omega
-  have e : Strip.per g b = (((g - b : ℕ) : ℤ), (b : ℤ)) := by simp only [Strip.per]; rw [Nat.cast_sub hbc.le]
+  exact ⟨b, φ, l, u, A, B, h, hL, hbound _ _ k0 h.cardA, hbound _ _ k1 h.cardB⟩
+
+theorem per_eq {g b : ℕ} (h : b ≤ g) : Grow.Strip.per g b = (((g - b : ℕ) : ℤ), (b : ℤ)) := by
+  simp only [Strip.per]; rw [Nat.cast_sub h]
+
+/-- **Large 6-nets have tubes**, with the period `(g − b, b)` and the orientation sign 1. -/
+theorem exists_tube_per (N : Net n) (h6 : N.SixNet) {g : ℕ} (hg : N.balLen = g) (h3 : 3 ≤ g) (hg6 : g ≤ 6)
+    (hn : (if g = 3 then 9 else g ^ 2 - 1) ≤ n) :
+    ∃ (b T : ℕ) (Z : NetTube N (((g - b : ℕ) : ℤ), (b : ℤ)) T 1) (K₀ K₁ : Finset (Fin n)), b < g ∧ g ≤ T ∧ Z.Ends K₀ K₁ ∧
+      (2 * K₀.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
+      2 * K₁.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
+  obtain ⟨b, φ, l, u, A, B, h, hL, k0, k1⟩ := exists_tube_strip N h6 hg h3 hg6 hn
+  obtain ⟨s₀, y₀, h0, hcone⟩ := h.cone0
+  have hlong := h.long' hL
   have key : ∃ (T : ℕ) (Z : NetTube N (Strip.per g b) T 1) (K₀ K₁ : Finset (Fin n)), b < g ∧ g ≤ T ∧ Z.Ends K₀ K₁ ∧
       (2 * K₀.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
       2 * K₁.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g :=
-    ⟨(u - l).toNat, h.tube hL h0 hcone, _, _, hbc, by omega, h.tube_ends hL h0 hcone, hbound _ _ k0 a0,
-      hbound _ _ k1 a1⟩
-  rw [e] at key
+    ⟨(u - l).toNat, h.tube hL h0 hcone, _, _, hL.lt, by omega, h.tube_ends hL h0 hcone, k0, k1⟩
+  rw [per_eq hL.lt.le] at key
   exact ⟨b, key⟩
 
 /-- **Large 6-nets have tubes.** -/
