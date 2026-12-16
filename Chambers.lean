@@ -45,6 +45,7 @@ import Chambers.SixNet.Lower
 import Chambers.SixNet.Theorem
 import Chambers.Hex.SixNet
 import Chambers.Hex.EdgeLoop
+import Chambers.SixNet.ThreeLe
 import Chambers.SixNetPackage
 import Chambers.Tube.Defs
 import Chambers.Tube.NoSix
