@@ -272,9 +272,12 @@ theorem tube_ends (h0 : ht c b s₀ y₀ = l) (hcone : (linkOf N.faces (φ s₀ 
 
 end Grow.Strip
 
-/-- **Large 6-nets have tubes.** -/
-theorem targetTube (N : Net n) : TargetTube N := by
-  intro h6 g hg h3 hg6 hn
+/-- **Large 6-nets have tubes**, with the period `(g − b, b)` and the orientation sign 1. -/
+theorem exists_tube_per (N : Net n) (h6 : N.SixNet) {g : ℕ} (hg : N.balLen = g) (h3 : 3 ≤ g) (hg6 : g ≤ 6)
+    (hn : (if g = 3 then 9 else g ^ 2 - 1) ≤ n) :
+    ∃ (b T : ℕ) (Z : NetTube N (((g - b : ℕ) : ℤ), (b : ℤ)) T 1) (K₀ K₁ : Finset (Fin n)), b < g ∧ g ≤ T ∧ Z.Ends K₀ K₁ ∧
+      (2 * K₀.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
+      2 * K₁.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
   have hn' : g ^ 2 ≤ n + 1 := by
     split_ifs at hn with k
     · subst k; omega
@@ -294,21 +297,26 @@ theorem targetTube (N : Net n) : TargetTube N := by
       2 * K ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g := by
     intro K C k1 k2
     split_ifs at k2 ⊢ <;> omega
+  have e : Strip.per g b = (((g - b : ℕ) : ℤ), (b : ℤ)) := by simp only [Strip.per]; rw [Nat.cast_sub hbc.le]
+  have key : ∃ (T : ℕ) (Z : NetTube N (Strip.per g b) T 1) (K₀ K₁ : Finset (Fin n)), b < g ∧ g ≤ T ∧ Z.Ends K₀ K₁ ∧
+      (2 * K₀.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g) ∧
+      2 * K₁.card ≤ if b = 0 then g ^ 2 + g - 2 else g ^ 2 - g :=
+    ⟨(u - l).toNat, h.tube hL h0 hcone, _, _, hbc, by omega, h.tube_ends hL h0 hcone, hbound _ _ k0 a0,
+      hbound _ _ k1 a1⟩
+  rw [e] at key
+  exact ⟨b, key⟩
+
+/-- **Large 6-nets have tubes.** -/
+theorem targetTube (N : Net n) : TargetTube N := by
+  intro h6 g hg h3 hg6 hn
+  obtain ⟨b, T, Z, K₀, K₁, hbc, hT, hE, b0, b1⟩ := exists_tube_per N h6 hg h3 hg6 hn
   by_cases hab : b ≤ g - b
-  · refine ⟨Strip.per g b, g - b, b, (u - l).toNat, 1, h.tube hL h0 hcone, _, _, ⟨hab, fun z => (z.1, z.2),
-      by simp [symmetries], ?_⟩, by omega, by omega, h.tube_ends hL h0 hcone, ?_, ?_⟩
-    · simp only [Strip.per]; rw [Nat.cast_sub hbc.le]
-    · unfold endBound; rw [show g - b + b = g by omega]; exact hbound _ _ k0 a0
-    · unfold endBound; rw [show g - b + b = g by omega]; exact hbound _ _ k1 a1
-  · refine ⟨Strip.per g b, b, g - b, (u - l).toNat, 1, h.tube hL h0 hcone, _, _, ⟨by omega, fun z => (z.2, z.1),
-      by simp [symmetries], ?_⟩, by omega, by omega, h.tube_ends hL h0 hcone, ?_, ?_⟩
-    · simp only [Strip.per]; rw [Nat.cast_sub hbc.le]
-    · have := hbound _ _ k0 a0
-      unfold endBound; rw [show b + (g - b) = g by omega, if_neg (by omega)]
-      rwa [if_neg (by omega)] at this
-    · have := hbound _ _ k1 a1
-      unfold endBound; rw [show b + (g - b) = g by omega, if_neg (by omega)]
-      rwa [if_neg (by omega)] at this
+  · refine ⟨_, g - b, b, T, 1, Z, K₀, K₁, ⟨hab, fun z => (z.1, z.2), by simp [symmetries], rfl⟩, by omega, hT, hE, ?_, ?_⟩ <;>
+      rwa [endBound, show g - b + b = g by omega]
+  · have hb : b ≠ 0 := by omega
+    rw [if_neg hb] at b0 b1
+    refine ⟨_, b, g - b, T, 1, Z, K₀, K₁, ⟨by omega, fun z => (z.2, z.1), by simp [symmetries], rfl⟩, by omega, hT, hE, ?_, ?_⟩ <;>
+      rwa [endBound, show b + (g - b) = g by omega, if_neg (by omega)]
 
 /-- The earlier target. -/
 theorem targetC1 (N : Net n) : TargetC1 N := (targetTube N).targetC1
