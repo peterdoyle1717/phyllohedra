@@ -53,6 +53,8 @@ import Chambers.Tube.Defs
 import Chambers.Tube.NoSix
 import Chambers.Tube.Target
 import Chambers.Examples.Seq
+import Chambers.Grow.Count
+import Chambers.Grow.Stair
 
 /-!
 # Chambers
