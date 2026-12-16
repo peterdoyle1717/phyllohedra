@@ -62,6 +62,8 @@ import Chambers.Tube.Side
 import Chambers.Tube.Pair
 import Chambers.Tube.Glue
 import Chambers.Tube.Fold
+import Chambers.Tube.Weave
+import Chambers.Tube.Splice
 import Chambers.Tube.OfRel
 import Chambers.Tube.Rel
 import Chambers.Tube.Turn
