@@ -60,6 +60,10 @@ import Chambers.Grow.Pattern
 import Chambers.Grow.Sides
 import Chambers.Grow.Gap
 import Chambers.Grow.Cone
+import Chambers.Grow.Simple
+import Chambers.Grow.Belt
+import Chambers.Grow.Fringe
+import Chambers.Grow.Descend
 
 /-!
 # Chambers
