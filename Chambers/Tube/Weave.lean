@@ -142,33 +142,35 @@ theorem single_three {x y z : Fin m} (h1 : x ≠ y) (h2 : y ≠ z) (h3 : z ≠ x
   refine ⟨?_, ?_, ?_, fun t k1 k2 k3 => ?_⟩ <;> simp [*, Ne.symm]
 
 /-- A face has one orientation. -/
-theorem srel_oriented {x y z : Fin m} (h : M.srel 1 x y z) (h' : M.srel 1 x z y) : False := by
+theorem srel_oriented {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {x y z : Fin m} (h : M.srel ε x y z) (h' : M.srel ε x z y) :
+    False := by
+  have hε0 : ε ≠ 0 := by rcases hε with h | h <;> rw [h] <;> decide
   obtain ⟨f, hf, k⟩ := h
   obtain ⟨g, hg, k'⟩ := h'
   obtain rfl : f = g := M.face_eq_of_verts hf hg (by
-    rw [verts_of_match (by rw [k]; decide), verts_of_match (by rw [k']; decide), Finset.pair_comm y z])
-  exact (srel_ne (.inl rfl) ⟨f, hf, k⟩).2.1 (match_unique hf (.inl rfl) k k').1
+    rw [verts_of_match (by rw [k]; exact hε0), verts_of_match (by rw [k']; exact hε0), Finset.pair_comm y z])
+  exact (srel_ne hε ⟨f, hf, k⟩).2.1 (match_unique hf hε k k').1
 
-namespace Pair
-
-variable (P : Pair Z Z' K K₁ K' K₁' S w lab cap cap') (hM : ∀ x y t, M.srel 1 x y t ↔ P.Rel x y t)
-include P hM
-
-theorem srel_act {p v : ℤ × ℤ} (hv : v ∈ dirs) (h : Act τ S p v) : M.srel 1 (lab p) (lab (p + v)) (lab (p + rot v)) :=
-  (hM _ _ _).mpr (.inl ⟨p, v, hv, h, rfl, rfl, rfl⟩)
-
-/-- **The names embed the open strip modulo the period.** -/
-theorem embedded (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A < S) (hB0 : 0 < heightR τ B)
+/-- **Lattice data embed the open strip.** Let `lab` send every lattice triangle that meets the open strip to a face, with
+one sign. If two lattice points of the open strip with one image are equal modulo the period, and two such triangles with
+one directed image edge are equal modulo the period or folded at an end (`Folded`), then `extend lab` embeds the open strip
+modulo the period. -/
+theorem embedded_of_folded {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {lab : ℤ × ℤ → Fin m}
+    (hact : ∀ p v, v ∈ dirs → Act τ S p v → M.srel ε (lab p) (lab (p + v)) (lab (p + rot v)))
+    (hmid : ∀ p q, 0 < height τ p → height τ p < S → 0 < height τ q → height τ q < S → lab p = lab q →
+      ∃ k : ℤ, p = q + k • τ)
+    (hfold : ∀ p v q u, v ∈ dirs → u ∈ dirs → Act τ S p v → Act τ S q u → lab p = lab q → lab (p + v) = lab (q + u) →
+      Folded τ S p v q u) (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A < S) (hB0 : 0 < heightR τ B)
     (hB1 : heightR τ B < S) (he : extend lab A = extend lab B) :
     ∃ k : ℤ, A - B = (((k * τ.1 : ℤ) : ℝ), ((k * τ.2 : ℤ) : ℝ)) := by
   obtain ⟨p, v, α, β, γ, rA, a0, a1⟩ := exists_rep lab A
-  obtain ⟨d1, d2, d3⟩ := srel_ne (.inl rfl) (P.srel_act hM rA.dir (rA.act hA0 hA1))
+  obtain ⟨d1, d2, d3⟩ := srel_ne hε (hact _ _ rA.dir (rA.act hA0 hA1))
   obtain ⟨x1, x2, x3, -⟩ := single_three d1 d2 d3 α β γ
   rw [← rA.val, he] at x1 x2 x3
   -- a triangle for `B` with the first name of the one for `A`
   obtain ⟨q, u, α', β', γ', rB, e1⟩ : ∃ q u α' β' γ', Rep lab B q u α' β' γ' ∧ lab p = lab q := by
     obtain ⟨q, u, α', β', γ', rB, -⟩ := exists_rep lab B
-    obtain ⟨f1, f2, f3⟩ := srel_ne (.inl rfl) (P.srel_act hM rB.dir (rB.act hB0 hB1))
+    obtain ⟨f1, f2, f3⟩ := srel_ne hε (hact _ _ rB.dir (rB.act hB0 hB1))
     obtain ⟨-, -, -, y4⟩ := single_three f1 f2 f3 α' β' γ'
     rw [← rB.val] at y4
     by_cases k1 : lab p = lab q
@@ -179,15 +181,15 @@ theorem embedded (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A
     · exact ⟨_, _, _, _, _, rB.next.next, by rw [(shift q u).1]; exact k3⟩
     · rw [y4 _ k1 k2 k3] at x1
       exact absurd x1 a0.ne
-  have sB := P.srel_act hM rB.dir (rB.act hB0 hB1)
-  obtain ⟨f1, f2, f3⟩ := srel_ne (.inl rfl) sB
+  have sB := hact _ _ rB.dir (rB.act hB0 hB1)
+  obtain ⟨f1, f2, f3⟩ := srel_ne hε sB
   obtain ⟨y1, y2, y3, y4⟩ := single_three f1 f2 f3 α' β' γ'
   rw [← rB.val] at y1 y2 y3 y4
   obtain rfl : α' = α := by rw [← y1, ← e1, x1]
   -- both triangles alike
   have fin : ∀ {u : ℤ × ℤ}, Rep lab B q u α' β γ → lab (p + v) = lab (q + u) →
       ∃ k : ℤ, A - B = (((k * τ.1 : ℤ) : ℝ), ((k * τ.2 : ℤ) : ℝ)) := fun {u} r e2 => by
-    rcases P.fold rA.dir r.dir (rA.act hA0 hA1) (r.act hB0 hB1) e1 e2 with ⟨rfl, k, hk⟩ | h | h
+    rcases hfold _ _ _ _ rA.dir r.dir (rA.act hA0 hA1) (r.act hB0 hB1) e1 e2 with ⟨rfl, k, hk⟩ | h | h
     · refine ⟨k, Prod.ext ?_ ?_⟩
       · rw [Prod.fst_sub, rA.fst, r.fst, hk]; simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; push_cast; ring
       · rw [Prod.snd_sub, rA.snd, r.snd, hk]; simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]; push_cast; ring
@@ -230,7 +232,7 @@ theorem embedded (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A
     simp only [one_mul, zero_mul, add_zero] at hA hB
     rw [hA] at hA0 hA1
     rw [hB] at hB0 hB1
-    obtain ⟨k, hk⟩ := P.s.mid p q (by exact_mod_cast hA0) (by exact_mod_cast hA1) (by exact_mod_cast hB0)
+    obtain ⟨k, hk⟩ := hmid p q (by exact_mod_cast hA0) (by exact_mod_cast hA1) (by exact_mod_cast hB0)
       (by exact_mod_cast hB1) e1
     refine ⟨k, Prod.ext ?_ ?_⟩
     · rw [Prod.fst_sub, rA.fst, rB.fst, hk, ← b, hγ, k1, k2]
@@ -253,11 +255,26 @@ theorem embedded (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A
         by_contra k4
         rw [y4 _ (by rw [← e1]; exact d3) k4 (by rw [← k3]; exact d2.symm)] at x3
         exact absurd x3 c.ne
-      have := P.srel_act hM rA.dir (rA.act hA0 hA1)
+      have := hact _ _ rA.dir (rA.act hA0 hA1)
       rw [e1, k3, k4] at this
-      exact srel_oriented sB this
+      exact srel_oriented hε sB this
   · rw [y4 _ (by rw [← e1]; exact d1.symm) k2 k3] at x2
     exact absurd x2 b.ne
+
+namespace Pair
+
+variable (P : Pair Z Z' K K₁ K' K₁' S w lab cap cap') (hM : ∀ x y t, M.srel 1 x y t ↔ P.Rel x y t)
+include P hM
+
+theorem srel_act {p v : ℤ × ℤ} (hv : v ∈ dirs) (h : Act τ S p v) : M.srel 1 (lab p) (lab (p + v)) (lab (p + rot v)) :=
+  (hM _ _ _).mpr (.inl ⟨p, v, hv, h, rfl, rfl, rfl⟩)
+
+/-- **The names embed the open strip modulo the period.** -/
+theorem embedded (A B : ℝ × ℝ) (hA0 : 0 < heightR τ A) (hA1 : heightR τ A < S) (hB0 : 0 < heightR τ B)
+    (hB1 : heightR τ B < S) (he : extend lab A = extend lab B) :
+    ∃ k : ℤ, A - B = (((k * τ.1 : ℤ) : ℝ), ((k * τ.2 : ℤ) : ℝ)) :=
+  embedded_of_folded (.inl rfl) (fun _ _ hv h => P.srel_act hM hv h) P.s.mid
+    (fun _ _ _ _ hv hu h1 h2 e1 e2 => P.fold hv hu h1 h2 e1 e2) A B hA0 hA1 hB0 hB1 he
 
 omit hM in
 /-- A vertex of `Z` on the end line with degree other than 6 keeps its degree. -/

@@ -246,15 +246,15 @@ theorem rimConn (hc : 0 < c) : RimConn N A (Net.SuppEdge (row c ρ)) := by
   refine ⟨⟨ρ 0, (hstep 0).left⟩, fun u v hu hv => ?_⟩
   exact (hreach u hu).trans (Relation.ReflTransGen.symmetric hsymm (hreach v hv))
 
-omit hl h6 in
-/-- The sectors are at most `3 c` corners of faces of `A` in all. -/
-theorem sum_le (hc : 0 < c) : ∑ i ∈ Finset.range c, k i ≤ 3 * c := by
+omit hδ hl h6 in
+/-- The sectors and the interior deficit of `A`: Gauss-Bonnet, as an inequality. -/
+theorem sum_le_deficit (hc : 0 < c) : 6 + ((∑ i ∈ Finset.range c, k i : ℕ) : ℤ) ≤
+    (∑ v ∈ interior N A (Net.SuppEdge (row c ρ)), N.deficit v) + 3 * c := by
   set W := Net.SuppEdge (row c ρ) with hW
   have hne : A.Nonempty := ⟨_, hs.mem 0 0 (hs.pos 0)⟩
   have h1 := corners_count (W := W) h.sub
   have h2 := rim_count h.sub hne suppEdge_symm (rimConn h hc)
   have h3 : (frontier N A W).card ≤ c := frontier_le h.isRow h.wind
-  rw [hδ] at h1
   have hinj : (Finset.univ.sigma fun i : Fin c => (Finset.univ : Finset (Fin (k i.val)))).card ≤
       (A.sigma fun f => outer N A W f).card := by
     have hdir : ∀ (i : Fin c) (j : ℕ), (ρ i.val, (N.succAt (ρ i.val))^[j] (ρ (i.val + 1))) ∈ dirEdges N.faces :=
@@ -311,6 +311,13 @@ theorem sum_le (hc : 0 < c) : ∑ i ∈ Finset.range c, k i ≤ 3 * c := by
   rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => k i) c] at hinj
   zify at hinj h2 h3 ⊢
   linarith
+
+omit hl h6 in
+/-- The sectors are at most `3 c` corners of faces of `A` in all. -/
+theorem sum_le (hc : 0 < c) : ∑ i ∈ Finset.range c, k i ≤ 3 * c := by
+  have := sum_le_deficit h hs hc
+  rw [hδ] at this
+  omega
 
 /-- **The turns of the starting walk** are those of a lattice path with `b` up steps in a period. -/
 theorem exists_turns (hc : 2 ≤ c) : ∃ (Y : ℤ → ℤ) (b : ℕ), b ≤ c ∧ (∀ s, Y (s + 1) = Y s ∨ Y (s + 1) = Y s + 1) ∧
