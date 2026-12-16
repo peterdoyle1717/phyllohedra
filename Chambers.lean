@@ -54,6 +54,7 @@ import Chambers.Tube.NoSix
 import Chambers.Tube.Target
 import Chambers.Tube.Grown
 import Chambers.Tube.Size
+import Chambers.Tube.Count
 import Chambers.Examples.Seq
 import Chambers.Grow.Count
 import Chambers.Grow.Stair
