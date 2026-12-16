@@ -51,6 +51,7 @@ import Chambers.SixNet.ThreeLe
 import Chambers.SixNetPackage
 import Chambers.Tube.Defs
 import Chambers.Tube.NoSix
+import Chambers.Tube.Target
 import Chambers.Examples.Seq
 
 /-!
