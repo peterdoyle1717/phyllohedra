@@ -56,6 +56,7 @@ import Chambers.Examples.Seq
 import Chambers.Grow.Count
 import Chambers.Grow.Stair
 import Chambers.Grow.Start
+import Chambers.Grow.Pattern
 
 /-!
 # Chambers
