@@ -52,6 +52,7 @@ import Chambers.SixNetPackage
 import Chambers.Tube.Defs
 import Chambers.Tube.NoSix
 import Chambers.Tube.Target
+import Chambers.Tube.Grown
 import Chambers.Examples.Seq
 import Chambers.Grow.Count
 import Chambers.Grow.Stair
@@ -64,6 +65,10 @@ import Chambers.Grow.Simple
 import Chambers.Grow.Belt
 import Chambers.Grow.Fringe
 import Chambers.Grow.Descend
+import Chambers.Grow.Strip
+import Chambers.Grow.Embed
+import Chambers.Grow.Star
+import Chambers.Grow.Ends
 
 /-!
 # Chambers
