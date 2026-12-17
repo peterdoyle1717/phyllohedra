@@ -77,6 +77,7 @@ import Chambers.Tube.Refute
 import Chambers.Tube.SharpData
 import Chambers.Tube.Sharp
 import Chambers.Tube.SharpNets
+import Chambers.Tube.Short
 import Chambers.Tube.OfRel
 import Chambers.Tube.Rel
 import Chambers.Tube.Turn

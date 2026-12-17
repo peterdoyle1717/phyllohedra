@@ -45,33 +45,33 @@ theorem NetTube.top_face (hb : b < c) (hE : Z.Ends K₀ K₁) {f : Tri n} (hf : 
   have hy : win c b (T + c - 1) s = y := win_eq (by omega) (by omega) (by omega)
   exact ⟨t, s, by rw [hy, e1, e]⟩
 
+/-- The faces on the left of a closed walk without high edges do not change across high edges. -/
+theorem Bounds.high {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A) {H : Fin n → ℤ} {q : ℤ} (hlow : ∀ s, H (ρ s) + H (ρ (s + 1)) < q)
+    {x y : Fin n} (hxy : (x, y) ∈ dirEdges N.faces) (hh : q ≤ H x + H y) : N.faceOf x y ∈ A ↔ N.faceOf y x ∈ A := by
+  have k := hA.jump hxy
+  rw [Finset.sum_eq_zero fun i _ => ?_] at k
+  · by_cases h1 : N.faceOf x y ∈ A <;> by_cases h2 : N.faceOf y x ∈ A <;> simp [h1, h2] at k ⊢
+  · have := hlow i
+    rw [if_neg, if_neg, sub_zero]
+    · rintro ⟨rfl, rfl⟩; linarith
+    · rintro ⟨rfl, rfl⟩; linarith
+
 section
 
 variable (hb : b < c) (hc : 3 ≤ c) (hT : c < T) (hE : Z.Ends K₀ K₁)
 include hb hc hT hE
 
-/-- The faces that cross the upper end line are on one side of a closed walk without high edges. -/
-theorem top_const {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
-    (hlow : ∀ s, Z.hgt K₁ (ρ s) + Z.hgt K₁ (ρ (s + 1)) < 2 * (T : ℤ) - c) (t : Bool) (s : ℤ) :
-    rungFace N Z.col (t, s, win c b (T + c - 1) s) ∈ A ↔ rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A := by
+/-- A set `P` of faces that does not change across high edges holds all or none of the faces that cross the upper end line. -/
+theorem top_const_of {P : Tri n → Prop} (hP : ∀ {x y : Fin n}, (x, y) ∈ dirEdges N.faces →
+    2 * (T : ℤ) - c ≤ Z.hgt K₁ x + Z.hgt K₁ y → (P (N.faceOf x y) ↔ P (N.faceOf y x))) (t : Bool) (s : ℤ) :
+    P (rungFace N Z.col (t, s, win c b (T + c - 1) s)) ↔ P (rungFace N Z.col (true, 0, win c b (T + c - 1) 0)) := by
   have hc0 : 0 < c := by omega
   have hT' : (c : ℤ) < T := by exact_mod_cast hT
   have hb' : (b : ℤ) < c := by exact_mod_cast hb
   have hd : Dev N c b Z.col 0 (T + c - 1) := Z.dev hb.le
   have hWt := fun s => ht_win (b := b) hc0 ((T : ℤ) + c - 1) s
   set W := win c b ((T : ℤ) + c - 1) with hW
-  -- across a high edge
-  have jump : ∀ {x y : Fin n}, (x, y) ∈ dirEdges N.faces → 2 * (T : ℤ) - c ≤ Z.hgt K₁ x + Z.hgt K₁ y →
-      (N.faceOf x y ∈ A ↔ N.faceOf y x ∈ A) := by
-    intro x y hxy hh
-    have k := hA.jump hxy
-    rw [Finset.sum_eq_zero fun i _ => ?_] at k
-    · by_cases h1 : N.faceOf x y ∈ A <;> by_cases h2 : N.faceOf y x ∈ A <;> simp [h1, h2] at k ⊢
-    · have := hlow i
-      rw [if_neg, if_neg, sub_zero]
-      · rintro ⟨rfl, rfl⟩; linarith
-      · rintro ⟨rfl, rfl⟩; linarith
-  have vert : ∀ s, rungFace N Z.col (false, s, W s) ∈ A ↔ rungFace N Z.col (true, s, W s) ∈ A := by
+  have vert : ∀ s, P (rungFace N Z.col (false, s, W s)) ↔ P (rungFace N Z.col (true, s, W s)) := by
     intro s
     obtain ⟨a1, a2⟩ := hWt s
     obtain ⟨r1, r2⟩ := hd.rung s (W s) (by omega) (by omega)
@@ -81,8 +81,8 @@ theorem top_const {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
     rw [e] at hh
     simp only [rungFace]
     rw [← r2.faceOf_rot, ← r1.faceOf_rot, ← r1.rot.faceOf_rot]
-    exact jump r2.rot.1 (by simp only [NetTube.col]; linarith)
-  have next : ∀ s, rungFace N Z.col (true, s + 1, W (s + 1)) ∈ A ↔ rungFace N Z.col (true, s, W s) ∈ A := by
+    exact hP r2.rot.1 (by simp only [NetTube.col]; linarith)
+  have next : ∀ s, P (rungFace N Z.col (true, s + 1, W (s + 1))) ↔ P (rungFace N Z.col (true, s, W s)) := by
     intro s
     rw [← vert (s + 1)]
     obtain ⟨a1, a2⟩ := hWt s
@@ -98,15 +98,15 @@ theorem top_const {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
         (by rw [← NetTube.ht_eq, ht_succ, ht_right]; omega) (by rw [← NetTube.ht_eq, ht_succ, ht_right]; omega) (by rw [e, ← NetTube.ht_eq]; omega)
       rw [e] at hh
       rw [← r2.faceOf_rot, ← r2.rot.faceOf_rot]
-      exact jump r2.rot.rot.1 (by simp only [NetTube.col]; linarith)
+      exact hP r2.rot.rot.1 (by simp only [NetTube.col]; linarith)
     · rw [ht_succ, ht_right] at b1 b2
       have e : ((s - (W s + 1), W s + 1) : ℤ × ℤ) + (1, 0) = (s + 1 - (W s + 1), W s + 1) := by ext <;> simp; ring
       have hh := NetTube.hgt_high hb hc hT hE (z := (s - (W s + 1), W s + 1)) (d := (1, 0)) (by simp)
         (by rw [← NetTube.ht_eq, ht_succ]; omega) (by rw [← NetTube.ht_eq, ht_succ]; omega) (by rw [e, ← NetTube.ht_eq, ht_succ, ht_right]; omega)
       rw [e] at hh
       rw [← r1.faceOf_rot]
-      exact jump r2.1 (by simp only [NetTube.col]; linarith)
-  have all : ∀ s, rungFace N Z.col (true, s, W s) ∈ A ↔ rungFace N Z.col (true, 0, W 0) ∈ A := by
+      exact hP r2.1 (by simp only [NetTube.col]; linarith)
+  have all : ∀ s, P (rungFace N Z.col (true, s, W s)) ↔ P (rungFace N Z.col (true, 0, W 0)) := by
     intro s
     induction s using Int.induction_on with
     | zero => rfl
@@ -116,31 +116,39 @@ theorem top_const {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
   · rw [vert, all]
   · exact all s
 
-/-- The faces at the vertices of the upper end piece are on one side of a closed walk without high edges that does not
-meet the piece. -/
-theorem top_side {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
-    (hlow : ∀ s, Z.hgt K₁ (ρ s) + Z.hgt K₁ (ρ (s + 1)) < 2 * (T : ℤ) - c) (hoff : ∀ s, ρ s ∉ K₁) {v : Fin n} (hv : v ∈ K₁)
-    {f : Tri n} (hf : f ∈ N.faces) (hvf : v ∈ f.verts) :
-    f ∈ A ↔ rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A := by
-  set α := rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A with hα
-  have const : ∀ {v}, v ∈ K₁ → ∀ {f g}, f ∈ N.faces → g ∈ N.faces → v ∈ f.verts → v ∈ g.verts → (f ∈ A ↔ g ∈ A) :=
-    fun {v} hv {f g} hf hg h1 h2 =>
-      have ho : ∀ s, ρ s ≠ v := fun s e => hoff s (e ▸ hv)
-      ⟨hA.const ho hf hg h1 h2, hA.const ho hg hf h2 h1⟩
-  have cov : ∀ {v}, v ∈ K₁ → ∀ {f}, f ∈ N.faces → v ∈ f.verts → Z.Covers f → (f ∈ A ↔ α) := by
+/-- Such a set holds all or none of the faces at the vertices of the upper end piece. -/
+theorem top_side_of {P : Tri n → Prop} (hP : ∀ {x y : Fin n}, (x, y) ∈ dirEdges N.faces →
+    2 * (T : ℤ) - c ≤ Z.hgt K₁ x + Z.hgt K₁ y → (P (N.faceOf x y) ↔ P (N.faceOf y x))) {v : Fin n} (hv : v ∈ K₁)
+    {f : Tri n} (hf : f ∈ N.faces) (hvf : v ∈ f.verts) : P f ↔ P (rungFace N Z.col (true, 0, win c b (T + c - 1) 0)) := by
+  set α := P (rungFace N Z.col (true, 0, win c b (T + c - 1) 0)) with hα
+  have const : ∀ {v}, v ∈ K₁ → ∀ {f g}, f ∈ N.faces → g ∈ N.faces → v ∈ f.verts → v ∈ g.verts → (P f ↔ P g) := by
+    intro v hv f g hf hg h1 h2
+    obtain ⟨x, hx, rfl⟩ := exists_dir hf h1
+    obtain ⟨y, hy, rfl⟩ := exists_dir hg h2
+    obtain ⟨j, -, rfl⟩ := exists_iterate hx hy
+    clear hg h2 hy
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      have hd := iterate_dir hx j
+      have hd' := iterate_dir hx (j + 1)
+      have k1 := abs_le.mp (NetTube.hgt_step hb hc hT hE hd')
+      have k2 := NetTube.hgt_top hE hv
+      rw [ih, hP hd' (by omega), Function.iterate_succ_apply', faceOf_last hd]
+  have cov : ∀ {v}, v ∈ K₁ → ∀ {f}, f ∈ N.faces → v ∈ f.verts → Z.Covers f → (P f ↔ α) := by
     intro v hv f hf hvf hcv
     obtain ⟨t, s, rfl⟩ := NetTube.top_face hb hE hf hcv hv hvf
-    exact top_const hb hc hT hE hA hlow t s
+    exact top_const_of hb hc hT hE hP t s
   -- along a path from a vertex of the open tube
-  have P : ∀ v, v ∈ K₁ → ∀ f ∈ N.faces, v ∈ f.verts → (f ∈ A ↔ α) := by
+  have all : ∀ v, v ∈ K₁ → ∀ f ∈ N.faces, v ∈ f.verts → (P f ↔ α) := by
     intro v
     have hstart : Z.ring 0 ∉ K₁ := fun h => (hE.cover _).mp (.inr h) (by
       obtain ⟨a1, a2⟩ := NetTube.ring_ht (b := b) hc 0
       rw [NetTube.ht_eq] at a1 a2
       exact ⟨_, a1, by omega, rfl⟩)
     obtain ⟨p⟩ := N.connected.preconnected (Z.ring 0) v
-    have step : ∀ x y, N.graph.Adj x y → (x ∈ K₁ → ∀ f ∈ N.faces, x ∈ f.verts → (f ∈ A ↔ α)) →
-        (y ∈ K₁ → ∀ f ∈ N.faces, y ∈ f.verts → (f ∈ A ↔ α)) := by
+    have step : ∀ x y, N.graph.Adj x y → (x ∈ K₁ → ∀ f ∈ N.faces, x ∈ f.verts → (P f ↔ α)) →
+        (y ∈ K₁ → ∀ f ∈ N.faces, y ∈ f.verts → (P f ↔ α)) := by
       intro x y hxy ih hy f hf hyf
       obtain ⟨e, he, hxe, hye⟩ := N.exists_face_of_adj hxy
       rw [const hy hf he hyf hye]
@@ -151,14 +159,21 @@ theorem top_side {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
         rcases hE.beyond e he hcv with k | k
         · exact Finset.disjoint_left.mp hE.disjoint (k hye) hy
         · exact hx (k hxe)
-    have walk : ∀ {x y : Fin n}, N.graph.Walk x y → (x ∈ K₁ → ∀ f ∈ N.faces, x ∈ f.verts → (f ∈ A ↔ α)) →
-        (y ∈ K₁ → ∀ f ∈ N.faces, y ∈ f.verts → (f ∈ A ↔ α)) := by
+    have walk : ∀ {x y : Fin n}, N.graph.Walk x y → (x ∈ K₁ → ∀ f ∈ N.faces, x ∈ f.verts → (P f ↔ α)) →
+        (y ∈ K₁ → ∀ f ∈ N.faces, y ∈ f.verts → (P f ↔ α)) := by
       intro x y q
       induction q with
       | nil => exact id
       | cons hxy _ ih => exact fun h => ih (step _ _ hxy h)
     exact walk p fun h => absurd h hstart
-  exact P v hv f hf hvf
+  exact all v hv f hf hvf
+
+/-- The faces at the vertices of the upper end piece are on one side of a closed walk without high edges. -/
+theorem top_side {m : ℕ} {ρ : ℤ → Fin n} (hA : Bounds N m ρ A)
+    (hlow : ∀ s, Z.hgt K₁ (ρ s) + Z.hgt K₁ (ρ (s + 1)) < 2 * (T : ℤ) - c) {v : Fin n} (hv : v ∈ K₁)
+    {f : Tri n} (hf : f ∈ N.faces) (hvf : v ∈ f.verts) :
+    f ∈ A ↔ rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A :=
+  top_side_of (P := (· ∈ A)) hb hc hT hE (fun hxy hh => Bounds.high hA hlow hxy hh) hv hf hvf
 
 /-- **No strip of another circumference has all its rows without high edges.** -/
 theorem no_strip (h : Strip N g b' ψ l u A B) (hL : Strip.Long N g b')
@@ -200,7 +215,7 @@ theorem no_strip (h : Strip N g b' ψ l u A B) (hL : Strip.Long N g b')
   have hoff' := off (l + g) (by omega) hu
   have side : ∀ v ∈ K₁, ∀ f ∈ N.faces, v ∈ f.verts →
       (f ∈ A ↔ rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A) := fun v hv f hf hvf =>
-    top_side hb hc hT hE h.low hrow' hoff' hv hf hvf
+    top_side hb hc hT hE h.low hrow' hv hf hvf
   by_cases hα : rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A
   · -- the upper end piece and the lower cone of the strip are in the lower piece of the strip
     have hsub : insert (ψ s₀ y₀) K₁ ⊆ S := by

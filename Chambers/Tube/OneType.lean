@@ -309,7 +309,7 @@ theorem no_side (h6 : N.SixNet) (hb : b < c) (hb' : b' < c) (hc : 3 ≤ c) (hcT 
   have hoff' := off c (by omega) (by omega)
   have side : ∀ v ∈ K₁, ∀ f ∈ N.faces, v ∈ f.verts →
       (f ∈ A ↔ rungFace N Z.col (true, 0, win c b (T + c - 1) 0) ∈ A) := fun v hv f hf hvf =>
-    top_side hb hc hcT hE hA hrow' hoff' hv hf hvf
+    top_side hb hc hcT hE hA hrow' hv hf hvf
   -- an end piece of `X` that holds the cones of `K₁` has all its cones in `K₁`
   have full : ∀ {L : Finset (Fin n)}, ∑ v ∈ L, N.deficit v = 6 → (∀ v ∈ K₁, (linkOf N.faces v).length ≠ 6 → v ∈ L) →
       ∀ v ∈ L, (linkOf N.faces v).length ≠ 6 → v ∈ K₁ := by

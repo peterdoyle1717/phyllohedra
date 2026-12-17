@@ -169,25 +169,17 @@ theorem exists_periodic {α : Type*} (s : Fin c → α) (hc : 0 < c) :
     rw [Int.emod_eq_of_lt (by omega) (by have := i.isLt; omega)]
     simp
 
-/-- **The starting region.** On a 6-net with at least `c² − 1` vertices, `c ≥ 3` the length of a shortest balanced
-row, there is a walk `ρ` of length `c` with a set `A` of faces on its left, of interior deficit 6, which turns at each
-visit through a sector of `A`, such that no region of deficit 6 with boundary length at most `c` has fewer faces than
-`A`. -/
-theorem exists_start (h6 : N.SixNet) (hc : N.balLen = c) (h3 : 3 ≤ c) (hn : c ^ 2 ≤ n + 1) :
-    ∃ (ρ : ℤ → Fin n) (A : Finset (Tri n)) (k : ℤ → ℕ), Bounds N c ρ A ∧ Sectors N c ρ A k ∧
-      ∑ v ∈ interior N A (Net.SuppEdge (row c ρ)), N.deficit v = 6 ∧ A.Nonempty ∧
-        ∀ m, HeavyRegion N c m → A.card ≤ m := by
-  have hex := exists_heavyRegion h6 hc hn (by nlinarith)
-  obtain ⟨d, r, f, hr, hm, hf, hδ, hp, hcard⟩ := Nat.find_spec hex
-  have hmin : ∀ m, HeavyRegion N c m → (R188.regionFaces N r f).card ≤ m := fun m hm => hcard ▸ Nat.find_min' hex hm
+/-- **The contour of a region** with `c` edges: a walk with the region on its left, turning through sectors of it, with its
+edges among those that cut the region out, and with the same interior. -/
+theorem exists_sectors {d : ℕ} {r : Fin d → Fin n} {f : Tri n} (hr : N.IsRow r) (hm : ∃ i, r i ≠ r (next i)) (hf : f ∈ N.faces)
+    (hc0 : 0 < c) (hpc : (frontier N (R188.regionFaces N r f) (Net.SuppEdge r)).card = c) :
+    ∃ (ρ : ℤ → Fin n) (k : ℤ → ℕ), Bounds N c ρ (R188.regionFaces N r f) ∧ Sectors N c ρ (R188.regionFaces N r f) k ∧
+      (∀ a b, Net.SuppEdge (row c ρ) a b → Net.SuppEdge r a b) ∧
+      interior N (R188.regionFaces N r f) (Net.SuppEdge (row c ρ)) = interior N (R188.regionFaces N r f) (Net.SuppEdge r) := by
   obtain ⟨s, hs, -⟩ := region_tour hr hm hf
-  have hge := balLen_le_region h6 hr hm hf hδ
-  rw [hc] at hge
-  have hpc : (frontier N (R188.regionFaces N r f) (Net.SuppEdge r)).card = c := le_antisymm hp (by exact_mod_cast hge)
   revert s
   rw [hpc]
   intro s hs
-  have hc0 : 0 < c := by omega
   obtain ⟨g, hg, hgs⟩ := exists_periodic s hc0
   have hD := hs.1
   have hself := R188.mem_regionFaces_self N r hf
@@ -276,8 +268,8 @@ theorem exists_start (h6 : N.SixNet) (hc : N.balLen = c) (h3 : 3 ≤ c) (hn : c 
     rw [h1, h2, h3']
     exact ⟨k, hk0, hkL, by rw [← hkc, hs.2 i], hkf⟩
   choose k hk0 hkL hkt hkf using hk
-  refine ⟨fun t => g (-t), R, k, hb, ⟨hk0, hkL, hkt, fun t j hj => ?_, fun t j h0 hj h => hkf t j h0 hj (hsupp _ _ h),
-    fun t u h1 h2 => ?_⟩, by rw [hint]; exact hδ, ⟨f, hself⟩, hmin⟩
+  refine ⟨fun t => g (-t), k, hb, ⟨hk0, hkL, hkt, fun t j hj => ?_, fun t j h0 hj h => hkf t j h0 hj (hsupp _ _ h),
+    fun t u h1 h2 => ?_⟩, hsupp, hint⟩
   · obtain ⟨i, h1, h2, -⟩ := hdart t
     refine fan_mem (hedge t) ?_ (hkf t) j hj
     rw [h1, h2]
@@ -293,5 +285,22 @@ theorem exists_start (h6 : N.SixNet) (hc : N.balLen = c) (h3 : 3 ≤ c) (hn : c 
         exact ⟨Finset.mem_univ _, h2.symm, h1.symm⟩)
     subst hij
     exact ⟨m - m', by linear_combination hm - hm'⟩
+
+/-- **The starting region.** On a 6-net with at least `c² − 1` vertices, `c ≥ 3` the length of a shortest balanced
+row, there is a walk `ρ` of length `c` with a set `A` of faces on its left, of interior deficit 6, which turns at each
+visit through a sector of `A`, such that no region of deficit 6 with boundary length at most `c` has fewer faces than
+`A`. -/
+theorem exists_start (h6 : N.SixNet) (hc : N.balLen = c) (h3 : 3 ≤ c) (hn : c ^ 2 ≤ n + 1) :
+    ∃ (ρ : ℤ → Fin n) (A : Finset (Tri n)) (k : ℤ → ℕ), Bounds N c ρ A ∧ Sectors N c ρ A k ∧
+      ∑ v ∈ interior N A (Net.SuppEdge (row c ρ)), N.deficit v = 6 ∧ A.Nonempty ∧
+        ∀ m, HeavyRegion N c m → A.card ≤ m := by
+  have hex := exists_heavyRegion h6 hc hn (by nlinarith)
+  obtain ⟨d, r, f, hr, hm, hf, hδ, hp, hcard⟩ := Nat.find_spec hex
+  have hmin : ∀ m, HeavyRegion N c m → (R188.regionFaces N r f).card ≤ m := fun m hm => hcard ▸ Nat.find_min' hex hm
+  have hge := balLen_le_region h6 hr hm hf hδ
+  rw [hc] at hge
+  have hpc : (frontier N (R188.regionFaces N r f) (Net.SuppEdge r)).card = c := le_antisymm hp (by exact_mod_cast hge)
+  obtain ⟨ρ, k, hb, hs, -, hint⟩ := exists_sectors hr hm hf (by omega) hpc
+  exact ⟨ρ, _, k, hb, hs, by rw [hint]; exact hδ, ⟨f, R188.mem_regionFaces_self N r hf⟩, hmin⟩
 
 end Chambers.Grow
