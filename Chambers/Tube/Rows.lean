@@ -84,6 +84,33 @@ theorem cyclic_bound {f f' : ℤ → ℤ} {g : ℕ} {c T : ℤ} (hg : 3 ≤ g) (
       have e : c * (k : ℤ) + c * k' = c * (g - 3) := by rw [← mul_add]; congr 1; omega
       linarith
 
+/-- If every row is marked one way and not both, and the mark does not change from one row to the next, then one of the two
+marks does not occur. -/
+theorem spread {P Q : ℤ → Prop} {m₀ u : ℤ} (hu : m₀ ≤ u) (mark : ∀ m, m₀ ≤ m → m ≤ u → P m ∨ Q m)
+    (one : ∀ m, m₀ ≤ m → m ≤ u → P m → ¬ Q m) (up : ∀ m, m₀ ≤ m → m + 1 ≤ u → P m → ¬ Q (m + 1))
+    (down : ∀ m, m₀ ≤ m → m + 1 ≤ u → Q m → ¬ P (m + 1)) :
+    (∀ m, m₀ ≤ m → m ≤ u → ¬ Q m) ∨ ∀ m, m₀ ≤ m → m ≤ u → ¬ P m := by
+  have go : ∀ {P Q : ℤ → Prop}, (∀ m, m₀ ≤ m → m ≤ u → P m ∨ Q m) → (∀ m, m₀ ≤ m → m + 1 ≤ u → P m → ¬ Q (m + 1)) →
+      P m₀ → ∀ k : ℕ, m₀ + k ≤ u → P (m₀ + k) := by
+    intro P Q mark up h0 k
+    induction k with
+    | zero => intro _; simpa using h0
+    | succ k ih =>
+      intro hk
+      push_cast at hk ⊢
+      rw [← add_assoc] at hk ⊢
+      exact (mark _ (by omega) hk).resolve_right (up _ (by omega) hk (ih (by omega)))
+  have nat : ∀ m, m₀ ≤ m → ∃ k : ℕ, m = m₀ + k := fun m h => ⟨(m - m₀).toNat, by omega⟩
+  rcases mark m₀ le_rfl hu with h0 | h0
+  · left
+    intro m h1 h2
+    obtain ⟨k, rfl⟩ := nat m h1
+    exact one _ h1 h2 (go mark up h0 k h2)
+  · right
+    intro m h1 h2 hP
+    obtain ⟨k, rfl⟩ := nat m h1
+    exact one _ h1 h2 hP (go (fun m a b => (mark m a b).symm) down h0 k h2)
+
 /-! ## The rows -/
 
 /-- The rotation `rot` on the six edge vectors. -/
@@ -112,25 +139,23 @@ variable {T c b : ℕ} {Z : NetTube N (Strip.per c b) T 1} {K₀ K₁ : Finset (
 
 section Rows
 
-variable (h : Strip N g b' ψ l u A B) (hL : Strip.Long N g b')
-include h hL
+variable (hD : Dev N g b' ψ l (u + g - 1)) (hbg : b' < g) (hg : 3 ≤ g)
+include hD hbg hg
 
 /-- Consecutive vertices of a row are adjacent. -/
 theorem row_edge {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u) (s : ℤ) :
     (path ψ (win g b' m) s, path ψ (win g b' m) (s + 1)) ∈ dirEdges N.faces := by
-  have hb := hL.lt
-  have hg := hL.le
   obtain ⟨a1, a2⟩ := ht_win (b := b') (by omega : 0 < g) m s
   obtain ⟨b1, b2⟩ := ht_win (b := b') (by omega : 0 < g) m (s + 1)
-  rcases (win_stair (by omega : 0 < g) hb.le m).step s with e | e <;> simp only [path, e] <;> rw [e] at b1 b2
+  rcases (win_stair (by omega : 0 < g) hbg.le m).step s with e | e <;> simp only [path, e] <;> rw [e] at b1 b2
   · by_cases hz : l < ht g b' (s + 1) (win g b' m s)
-    · exact (Dev.right (h.dev.rung _ _ hz (by omega))).1
+    · exact (Dev.right (hD.rung _ _ hz (by omega))).1
     · rw [ht_right] at b1 b2 hz
-      have := (h.dev.rung s (win g b' m s - 1) (by rw [ht_pred]; omega) (by rw [ht_pred]; omega)).1.rot.1
+      have := (hD.rung s (win g b' m s - 1) (by rw [ht_pred]; omega) (by rw [ht_pred]; omega)).1.rot.1
       rw [sub_add_cancel] at this
       exact N.dirEdges_symm _ this
   · rw [ht_succ, ht_right] at b1 b2
-    exact (h.dev.rung s (win g b' m s) (by omega) (by omega)).1.1
+    exact (hD.rung s (win g b' m s) (by omega) (by omega)).1.1
 
 /-- A row and the next one: in each column the vertices are equal or adjacent, and so are the new one and the old one of
 the next column. -/
@@ -138,8 +163,6 @@ theorem row_next_near {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m + 1 ≤ u) (s : �
     (path ψ (win g b' (m + 1)) s = path ψ (win g b' m) s ∨
       (path ψ (win g b' (m + 1)) s, path ψ (win g b' m) s) ∈ dirEdges N.faces) ∧
     (path ψ (win g b' (m + 1)) s, path ψ (win g b' m) (s + 1)) ∈ dirEdges N.faces := by
-  have hb := hL.lt
-  have hg := hL.le
   have hg0 : 0 < g := by omega
   obtain ⟨a1, a2⟩ := ht_win (b := b') hg0 m s
   obtain ⟨b1, b2⟩ := ht_win (b := b') hg0 m (s + 1)
@@ -147,34 +170,34 @@ theorem row_next_near {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m + 1 ≤ u) (s : �
   · have e : win g b' (m + 1) s = win g b' m s := win_eq hg0 hz (by omega)
     have e' : path ψ (win g b' (m + 1)) s = path ψ (win g b' m) s := by simp only [path, e]
     rw [e']
-    exact ⟨.inl rfl, row_edge h hL h1 (by omega) s⟩
+    exact ⟨.inl rfl, row_edge hD hbg hg h1 (by omega) s⟩
   · have e : win g b' (m + 1) s = win g b' m s - 1 := win_eq hg0 (by rw [ht_pred]; omega) (by rw [ht_pred]; omega)
     have e2 : win g b' m (s + 1) = win g b' m s := win_eq hg0 (by rw [ht_right]; omega) (by rw [ht_right]; omega)
-    obtain ⟨r1, r2⟩ := h.dev.rung s (win g b' m s - 1) (by rw [ht_pred]; omega) (by rw [ht_pred]; omega)
+    obtain ⟨r1, r2⟩ := hD.rung s (win g b' m s - 1) (by rw [ht_pred]; omega) (by rw [ht_pred]; omega)
     rw [sub_add_cancel] at r1 r2
     simp only [path, e, e2]
     exact ⟨.inr r2.rot.1, r1.1⟩
 
 theorem row_per (m s : ℤ) : path ψ (win g b' m) (s + g) = path ψ (win g b' m) s :=
-  h.dev.path_per (by have := hL.le; omega) hL.lt.le m s
+  hD.path_per (by omega) hbg.le m s
 
 variable (hb : b < c) (hc : 3 ≤ c) (hT : c < T) (hE : Z.Ends K₀ K₁)
 include hb hc hT hE
 
-/-- **Every row has a low or a high edge.** -/
-theorem row_marked (hgc : g < c) {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u) : ∃ s,
+/-- **Every row has a low or a high edge**, unless its period is a turned multiple of that of the long tube. -/
+theorem row_marked (hcone : ∃ s y, ht g b' s y = l ∧ (linkOf N.faces (ψ s y)).length ≠ 6)
+    (hne : ∀ e ∈ dirs, ∀ m : ℤ, ((g : ℤ) - b') • e + (b' : ℤ) • rot e ≠ m • Strip.per c b) {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u) : ∃ s,
     Z.hgt K₁ (path ψ (win g b' m) s) + Z.hgt K₁ (path ψ (win g b' m) (s + 1)) ≤ c ∨
       2 * (T : ℤ) - c ≤ Z.hgt K₁ (path ψ (win g b' m) s) + Z.hgt K₁ (path ψ (win g b' m) (s + 1)) := by
   by_contra hno
   push Not at hno
-  have hg := hL.le
   have hg0 : 0 < g := by omega
   -- every step of the row lifts to the open tube
   have lift : ∀ s, ∃ z, ∃ d ∈ dirs, 0 < height (Strip.per c b) z ∧ height (Strip.per c b) z < T ∧
       0 < height (Strip.per c b) (z + d) ∧ height (Strip.per c b) (z + d) < T ∧ Z.φ z = path ψ (win g b' m) s ∧
       Z.φ (z + d) = path ψ (win g b' m) (s + 1) := by
     intro s
-    rcases NetTube.hgt_edge hb hc hT hE (row_edge h hL h1 h2 s) with k | k | k
+    rcases NetTube.hgt_edge hb hc hT hE (row_edge hD hbg hg h1 h2 s) with k | k | k
     · exact absurd k (not_le.mpr (hno s).1)
     · exact absurd k (not_le.mpr (hno s).2)
     · exact k
@@ -184,12 +207,12 @@ theorem row_marked (hgc : g < c) {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u)
     rw [← e]; exact Z.flat z k1 k2
   have hm : l + g ≤ m := by
     by_contra hlt
-    obtain ⟨s, y, hy, hcone⟩ := h.cone0
+    obtain ⟨s, y, hy, hcone⟩ := hcone
     have e : win g b' m s = y := win_eq hg0 (by omega) (by omega)
     exact hcone (by have := hdeg s; simpa only [path, e] using this)
   choose z d hd z0 z1 w0 w1 ez ew using lift
   set Y := win g b' m with hY
-  have hst : Stair g b' Y := win_stair hg0 hL.lt.le m
+  have hst : Stair g b' Y := win_stair hg0 hbg.le m
   -- consecutive lifts fit, up to the period
   have fit : ∀ s, ∃ k : ℤ, z s + d s = z (s + 1) + k • Strip.per c b := fun s =>
     Z.inner_inj (w0 s) (w1 s) (z0 (s + 1)) (z1 (s + 1)) (by rw [ew, ez])
@@ -197,7 +220,7 @@ theorem row_marked (hgc : g < c) {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u)
   have turns : ∀ s, rot^[Grow.turn Y (s + 1)] (d (s + 1)) = -d s := by
     intro s
     have k1 : LeftTurn N (path ψ Y) (Grow.turn Y (s + 1)) (s + 1) :=
-      h.dev.leftTurn hg0 hL.lt.le (by omega) (by omega) (s + 1)
+      hD.leftTurn hg0 hbg.le (by omega) (by omega) (s + 1)
     unfold LeftTurn at k1
     rw [← ez (s + 1), ← ew (s + 1), (Z.spin (hd (s + 1)) (z0 (s + 1)) (z1 (s + 1)) _).2, add_sub_cancel_right, ← ez s] at k1
     obtain ⟨k, hk⟩ := fit s
@@ -261,13 +284,31 @@ theorem row_marked (hgc : g < c) {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u)
   obtain ⟨q, hq⟩ := hpos g
   have hYg : Y g = Y 0 + b' := by have := hst.per 0; rwa [zero_add] at this
   obtain ⟨q', hq'⟩ := Z.inner_inj (z0 g) (z1 g) (z0 0) (z1 0) (by
-    rw [ez, ez]; have := row_per h hL m 0; rwa [zero_add] at this)
-  refine no_turn hb hL.lt hgc hmem (m := q' - q) ?_
+    rw [ez, ez]; have := row_per hD hbg hg m 0; rwa [zero_add] at this)
+  refine hne _ hmem (q' - q) ?_
   have e : z 0 + q' • Strip.per c b = z 0 + ((g : ℤ) - b') • E 0 + (b' : ℤ) • rot (E 0) + q • Strip.per c b := by
     rw [← hq', hq, hYg, add_sub_cancel_left]
   have e' : ((g : ℤ) - b') • E 0 + (b' : ℤ) • rot (E 0) =
       (z 0 + ((g : ℤ) - b') • E 0 + (b' : ℤ) • rot (E 0) + q • Strip.per c b) - z 0 - q • Strip.per c b := by abel
   rw [e', ← e]; module
+
+/-- A row without high edges has no vertex in the upper end piece. -/
+theorem row_off_top {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u)
+    (hlow : ∀ s, Z.hgt K₁ (path ψ (win g b' m) s) + Z.hgt K₁ (path ψ (win g b' m) (s + 1)) < 2 * (T : ℤ) - c) (s : ℤ) :
+    path ψ (win g b' m) s ∉ K₁ := by
+  intro hs
+  have k0 := NetTube.hgt_range hE (path ψ (win g b' m) (s + 1))
+  rcases NetTube.hgt_edge hb hc hT hE (row_edge hD hbg hg h1 h2 s) with k | k | ⟨z, d, -, z0, z1, -, -, e, -⟩
+  · rw [NetTube.hgt_top hE hs] at k; omega
+  · exact absurd k (not_le.mpr (hlow s))
+  · exact (hE.cover _).mp (.inr hs) ⟨z, z0, z1, e⟩
+
+end Rows
+
+section StripRows
+
+variable (h : Strip N g b' ψ l u A B) (hL : Strip.Long N g b') (hb : b < c) (hc : 3 ≤ c) (hT : c < T) (hE : Z.Ends K₀ K₁)
+include h hL hb hc hT hE
 
 /-- **The rows are all on one side**: none has a high edge, or none has a low one. -/
 theorem rows_one_side (hgc : g < c) (hT2 : c ^ 2 < 2 * T) :
@@ -276,12 +317,12 @@ theorem rows_one_side (hgc : g < c) (hT2 : c ^ 2 < 2 * T) :
     ∀ m, l + g - 1 ≤ m → m ≤ u → ∀ s, (c : ℤ) <
       Z.hgt K₁ (path ψ (win g b' m) s) + Z.hgt K₁ (path ψ (win g b' m) (s + 1)) := by
   set H : ℤ → ℤ → ℤ := fun m s => Z.hgt K₁ (path ψ (win g b' m) s) with hH
-  have hper : ∀ m s, H m (s + g) = H m s := fun m s => by simp only [hH, row_per h hL m s]
+  have hper : ∀ m s, H m (s + g) = H m s := fun m s => by simp only [hH, row_per h.dev hL.lt hL.le m s]
   have hstep : ∀ m, l + g - 1 ≤ m → m ≤ u → ∀ s, |H m (s + 1) - H m s| ≤ c := fun m h1 h2 s => by
-    rw [abs_sub_comm]; exact NetTube.hgt_step hb hc hT hE (row_edge h hL h1 h2 s)
+    rw [abs_sub_comm]; exact NetTube.hgt_step hb hc hT hE (row_edge h.dev hL.lt hL.le h1 h2 s)
   have hnear : ∀ m, l + g - 1 ≤ m → m + 1 ≤ u → ∀ s, |H (m + 1) s - H m s| ≤ c ∧ |H (m + 1) s - H m (s + 1)| ≤ c := by
     intro m h1 h2 s
-    obtain ⟨k1, k2⟩ := row_next_near h hL h1 h2 s
+    obtain ⟨k1, k2⟩ := row_next_near h.dev hL.lt hL.le h1 h2 s
     refine ⟨?_, NetTube.hgt_step hb hc hT hE k2⟩
     rcases k1 with k1 | k1
     · simp only [hH, k1, sub_self, abs_zero]; positivity
@@ -317,57 +358,16 @@ theorem rows_one_side (hgc : g < c) (hT2 : c ^ 2 < 2 * T) :
     · simp only; rw [show -(-j - 1) = j + 1 by ring, show -(-j - 1 + 1) = j by ring]; linarith
   have mark : ∀ m, l + g - 1 ≤ m → m ≤ u → (∃ s, H m s + H m (s + 1) ≤ c) ∨ ∃ s, 2 * (T : ℤ) - c ≤ H m s + H m (s + 1) :=
     fun m h1 h2 => by
-      obtain ⟨s, k | k⟩ := row_marked h hL hb hc hT hE hgc h1 h2
+      obtain ⟨s, k | k⟩ := row_marked h.dev hL.lt hL.le hb hc hT hE h.cone0 (fun e he m => no_turn hb hL.lt hgc he) h1 h2
       · exact .inl ⟨s, k⟩
       · exact .inr ⟨s, k⟩
   have hu := h.long' hL
-  rcases mark (l + g - 1) le_rfl (by omega) with h0 | h0
-  · left
-    have all : ∀ k : ℕ, l + g - 1 + k ≤ u → ∃ s, H (l + g - 1 + k) s + H (l + g - 1 + k) (s + 1) ≤ c := by
-      intro k
-      induction k with
-      | zero => intro _; simpa using h0
-      | succ k ih =>
-        intro hk
-        push_cast at hk ⊢
-        obtain ⟨i, hi⟩ := ih (by omega)
-        rw [← add_assoc] at hk ⊢
-        rcases mark _ (by omega) hk with k1 | ⟨j, hj⟩
-        · exact k1
-        · exact absurd hj (up _ (by omega) hk i j hi)
-    intro m h1 h2 s
-    obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = l + g - 1 + k := ⟨(m - (l + g - 1)).toNat, by omega⟩
-    obtain ⟨i, hi⟩ := all k h2
-    exact not_le.mp (one _ h1 h2 i s hi)
-  · right
-    have all : ∀ k : ℕ, l + g - 1 + k ≤ u → ∃ s, 2 * (T : ℤ) - c ≤ H (l + g - 1 + k) s + H (l + g - 1 + k) (s + 1) := by
-      intro k
-      induction k with
-      | zero => intro _; simpa using h0
-      | succ k ih =>
-        intro hk
-        push_cast at hk ⊢
-        obtain ⟨j, hj⟩ := ih (by omega)
-        rw [← add_assoc] at hk ⊢
-        rcases mark _ (by omega) hk with ⟨i, hi⟩ | k1
-        · exact absurd hj (down _ (by omega) hk i j hi)
-        · exact k1
-    intro m h1 h2 s
-    obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = l + g - 1 + k := ⟨(m - (l + g - 1)).toNat, by omega⟩
-    obtain ⟨j, hj⟩ := all k h2
-    exact not_le.mp fun hs => one _ h1 h2 s j hs hj
+  rcases spread (P := fun m => ∃ i, H m i + H m (i + 1) ≤ c) (Q := fun m => ∃ j, 2 * (T : ℤ) - c ≤ H m j + H m (j + 1))
+    (m₀ := l + g - 1) (u := u) (by omega) mark (fun m h1 h2 ⟨i, hi⟩ ⟨j, hj⟩ => one m h1 h2 i j hi hj)
+    (fun m h1 h2 ⟨i, hi⟩ ⟨j, hj⟩ => up m h1 h2 i j hi hj) (fun m h1 h2 ⟨j, hj⟩ ⟨i, hi⟩ => down m h1 h2 i j hi hj) with k | k
+  · exact .inl fun m h1 h2 s => not_le.mp fun hs => k m h1 h2 ⟨s, hs⟩
+  · exact .inr fun m h1 h2 s => not_le.mp fun hs => k m h1 h2 ⟨s, hs⟩
 
-/-- A row without high edges has no vertex in the upper end piece. -/
-theorem row_off_top {m : ℤ} (h1 : l + g - 1 ≤ m) (h2 : m ≤ u)
-    (hlow : ∀ s, Z.hgt K₁ (path ψ (win g b' m) s) + Z.hgt K₁ (path ψ (win g b' m) (s + 1)) < 2 * (T : ℤ) - c) (s : ℤ) :
-    path ψ (win g b' m) s ∉ K₁ := by
-  intro hs
-  have k0 := NetTube.hgt_range hE (path ψ (win g b' m) (s + 1))
-  rcases NetTube.hgt_edge hb hc hT hE (row_edge h hL h1 h2 s) with k | k | ⟨z, d, -, z0, z1, -, -, e, -⟩
-  · rw [NetTube.hgt_top hE hs] at k; omega
-  · exact absurd k (not_le.mpr (hlow s))
-  · exact (hE.cover _).mp (.inr hs) ⟨z, z0, z1, e⟩
-
-end Rows
+end StripRows
 
 end Chambers

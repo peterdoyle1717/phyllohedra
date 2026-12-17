@@ -168,7 +168,7 @@ theorem no_strip (h : Strip N g b' ψ l u A B) (hL : Strip.Long N g b')
   have hg0 : 0 < g := by omega
   have hu := h.long' hL
   have hlt := h.lt
-  have off := fun m h1 h2 => row_off_top h hL hb hc hT hE (m := m) h1 h2 (hrow m h1 h2)
+  have off := fun m h1 h2 => row_off_top h.dev hL.lt hL.le hb hc hT hE (m := m) h1 h2 (hrow m h1 h2)
   -- the two cones
   obtain ⟨s₀, y₀, hy₀, cone₀⟩ := h.cone0
   obtain ⟨s₁, y₁, hy₁, cone₁⟩ := h.cone1

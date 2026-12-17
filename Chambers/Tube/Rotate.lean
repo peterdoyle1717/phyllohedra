@@ -121,8 +121,8 @@ def NetTube.rotate (Z : NetTube N (rot σ) T ε) : NetTube N σ T ε where
     exact ⟨y, by rwa [height_rot_rot] at h0, h1⟩
 
 /-- **Normal form.** A tube of type `(a, b)` can be read with period `(a, b)` or `(b, a)` and sign 1. -/
-theorem NetTube.exists_normal {a b : ℕ} (Z : NetTube N τ T ε) (h : HasType τ a b) : ∃ a' b' : ℕ, a' + b' = a + b ∧
-    Nat.gcd a' b' = Nat.gcd a b ∧ Nonempty (NetTube N ((a' : ℤ), (b' : ℤ)) T 1) := by
+theorem NetTube.exists_normal_type {a b : ℕ} (Z : NetTube N τ T ε) (h : HasType τ a b) : ∃ a' b' : ℕ,
+    (a' = a ∧ b' = b ∨ a' = b ∧ b' = a) ∧ Nonempty (NetTube N ((a' : ℤ), (b' : ℤ)) T 1) := by
   -- by rotations to a period with nonnegative coordinates
   obtain ⟨σ, hσ, ⟨Y⟩⟩ : ∃ σ : ℤ × ℤ, (σ = ((a : ℤ), (b : ℤ)) ∨ σ = ((b : ℤ), (a : ℤ))) ∧ Nonempty (NetTube N σ T ε) := by
     obtain ⟨-, g, hg, h⟩ := h
@@ -156,15 +156,20 @@ theorem NetTube.exists_normal {a b : ℕ} (Z : NetTube N τ T ε) (h : HasType �
     · exact .inl ⟨Y⟩
     · obtain ⟨Y', -⟩ := Y.reflect
       exact .inr ⟨Y'⟩
-  have key : ∀ x y : ℕ, (x = a ∧ y = b ∨ x = b ∧ y = a) → NetTube N ((x : ℤ), (y : ℤ)) T ε → ∃ a' b' : ℕ, a' + b' = a + b ∧
-      Nat.gcd a' b' = Nat.gcd a b ∧ Nonempty (NetTube N ((a' : ℤ), (b' : ℤ)) T 1) := fun x y hxy Y => by
-    rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases fin _ _ Y with h | h
-    · exact ⟨_, _, rfl, rfl, h⟩
-    · exact ⟨_, _, by omega, Nat.gcd_comm _ _, h⟩
-    · exact ⟨_, _, by omega, Nat.gcd_comm _ _, h⟩
-    · exact ⟨_, _, rfl, rfl, h⟩
+  have key : ∀ x y : ℕ, (x = a ∧ y = b ∨ x = b ∧ y = a) → NetTube N ((x : ℤ), (y : ℤ)) T ε → ∃ a' b' : ℕ,
+      (a' = a ∧ b' = b ∨ a' = b ∧ b' = a) ∧ Nonempty (NetTube N ((a' : ℤ), (b' : ℤ)) T 1) := fun x y hxy Y => by
+    rcases fin _ _ Y with h | h
+    · exact ⟨x, y, by omega, h⟩
+    · exact ⟨y, x, by omega, h⟩
   rcases hσ with rfl | rfl
   · exact key a b (.inl ⟨rfl, rfl⟩) Y
   · exact key b a (.inr ⟨rfl, rfl⟩) Y
+
+/-- The same, with the sum and the greatest common divisor of the type. -/
+theorem NetTube.exists_normal {a b : ℕ} (Z : NetTube N τ T ε) (h : HasType τ a b) : ∃ a' b' : ℕ, a' + b' = a + b ∧
+    Nat.gcd a' b' = Nat.gcd a b ∧ Nonempty (NetTube N ((a' : ℤ), (b' : ℤ)) T 1) := by
+  obtain ⟨a', b', ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, hY⟩ := Z.exists_normal_type h
+  · exact ⟨_, _, rfl, rfl, hY⟩
+  · exact ⟨_, _, by omega, Nat.gcd_comm _ _, hY⟩
 
 end Chambers

@@ -72,6 +72,7 @@ import Chambers.Tube.TwoEnds
 import Chambers.Tube.Height
 import Chambers.Tube.Rows
 import Chambers.Tube.Converse
+import Chambers.Tube.OneType
 import Chambers.Tube.Refute
 import Chambers.Tube.SharpData
 import Chambers.Tube.Sharp
