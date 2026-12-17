@@ -66,6 +66,9 @@ import Chambers.Tube.Weave
 import Chambers.Tube.Splice
 import Chambers.Tube.Lattice
 import Chambers.Tube.Rotate
+import Chambers.Tube.Edge
+import Chambers.Tube.TwoSides
+import Chambers.Tube.TwoEnds
 import Chambers.Tube.OfRel
 import Chambers.Tube.Rel
 import Chambers.Tube.Turn
