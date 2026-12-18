@@ -18,9 +18,9 @@ Thanks to the Lean and Mathlib contributors, to Claude, GPT, DeepSeek, and GLM f
 
 ## References
 
-1. Gregory R. Chambers and Yevgeny Liokumovich. *Optimal sweepouts of a Riemannian 2-sphere*. J. Eur. Math. Soc. 21 (2019), 1361–1377. [10.4171/JEMS/863](https://doi.org/10.4171/JEMS/863)
-2. Erin Wolf Chambers, Gregory R. Chambers, Arnaud de Mesmay, Tim Ophelders, and Regina Rotman. *Constructing monotone homotopies and sweepouts*. J. Differential Geom. 119 (2021), 383–401. [10.4310/JDG/1635368350](https://doi.org/10.4310/JDG/1635368350)
-3. Erin Wolf Chambers, Arnaud de Mesmay, and Tim Ophelders. *On the complexity of optimal homotopies*. Proc. SODA (2018), 1121–1134. [10.1137/1.9781611975031.73](https://doi.org/10.1137/1.9781611975031.73)
-4. Tomislav Došlić. *Cyclical edge-connectivity of fullerene graphs and (k, 6)-cages*. J. Math. Chem. 33 (2003), 103–112. [10.1023/A:1023299815308](https://doi.org/10.1023/A:1023299815308)
-5. František Kardoš and Riste Škrekovski. *Cyclic edge-cuts in fullerene graphs*. J. Math. Chem. 44 (2008), 121–132. [10.1007/s10910-007-9296-9](https://doi.org/10.1007/s10910-007-9296-9)
-6. František Kardoš, Matjaž Krnc, Borut Lužar, and Riste Škrekovski. *Cyclic 7-edge-cuts in fullerene graphs*. J. Math. Chem. 47 (2010), 771–789. [10.1007/s10910-009-9599-0](https://doi.org/10.1007/s10910-009-9599-0)
+1. Gregory R. Chambers and Yevgeny Liokumovich. *Optimal sweepouts of a Riemannian 2-sphere*. J. Eur. Math. Soc. 21 (2019), 1361–1377. DOI [10.4171/JEMS/863](https://doi.org/10.4171/JEMS/863)
+2. Erin Wolf Chambers, Gregory R. Chambers, Arnaud de Mesmay, Tim Ophelders, and Regina Rotman. *Constructing monotone homotopies and sweepouts*. J. Differential Geom. 119 (2021), 383–401. DOI [10.4310/JDG/1635368350](https://doi.org/10.4310/JDG/1635368350)
+3. Erin Wolf Chambers, Arnaud de Mesmay, and Tim Ophelders. *On the complexity of optimal homotopies*. Proc. SODA (2018), 1121–1134. DOI [10.1137/1.9781611975031.73](https://doi.org/10.1137/1.9781611975031.73)
+4. Tomislav Došlić. *Cyclical edge-connectivity of fullerene graphs and (k, 6)-cages*. J. Math. Chem. 33 (2003), 103–112. DOI [10.1023/A:1023299815308](https://doi.org/10.1023/A:1023299815308)
+5. František Kardoš and Riste Škrekovski. *Cyclic edge-cuts in fullerene graphs*. J. Math. Chem. 44 (2008), 121–132. DOI [10.1007/s10910-007-9296-9](https://doi.org/10.1007/s10910-007-9296-9)
+6. František Kardoš, Matjaž Krnc, Borut Lužar, and Riste Škrekovski. *Cyclic 7-edge-cuts in fullerene graphs*. J. Math. Chem. 47 (2010), 771–789. DOI [10.1007/s10910-009-9599-0](https://doi.org/10.1007/s10910-009-9599-0)
