@@ -1,10 +1,10 @@
 # Phyllohedra
 
-A sweepout moves a loop across a sphere once, starting and ending with the loop collapsed to a point. The **sweepgirth** is the infimum, over all sweepouts, of the maximum loop length. We measure length in the hexagonal Finsler metric, whose unit ball has the six unit edge vectors of the triangular lattice as its vertices.
+A sweepout moves a loop across a sphere once, starting and ending with the loop collapsed to a point. The **sweepgirth** is the infimum, over all sweepouts, of the maximum loop length. We formalize a model for triangulated spheres with a hexagonal norm on each triangle. The six unit edge vectors are the vertices of its unit ball.
 
-We prove in Lean that on any triangulated sphere, the **discrete sweepgirth** obtained using edge loops equals this Finsler version of the Chambers–Liokumovich sweepgirth. On a **6-net**, where every vertex has degree at most six, there is an optimal edge-loop sweepout in which the swept region only grows. The sweepgirth equals the length of a shortest balanced closed walk.
+We prove in Lean that **discrete sweepgirth**, obtained using edge loops, equals continuous sweepgirth in this model. On a **6-net**, where every vertex has degree at most six, an optimal edge-loop sweepout can be drawn so the swept region only grows, and the sweepgirth equals the length of a shortest balanced closed walk.
 
-For sweepgirth 3, 4, 5, and 6, a 6-net has a capped tube from 9, 15, 24, and 35 vertices, respectively. The sharp thresholds for being a **phyllohedron**, which requires a longer tube, are 11, 23, 34, and 53. A tube’s **eisengirth** $(a,b)$ describes the lattice translation that closes it up. Every phyllohedron has a unique eisengirth and sweepgirth $a+b$.
+At sweepgirths 3, 4, 5, and 6, every 6-net with at least 9, 15, 24, and 35 vertices, respectively, has a capped tube. A **phyllohedron** is a 6-net with a capped tube whose area, measured in pairs of unit triangles, exceeds half the square of its circumference in the hexagonal metric. The sharp thresholds for being a phyllohedron at those sweepgirths are 11, 23, 34, and 53 vertices. If the tube is cut open and laid flat, its **eisengirth** $(a,b)$ gives the shift that rejoins the cut, in $a$ steps along one Eisenstein lattice direction and $b$ along another $60^\circ$ away, with $a\ge b\ge 0$. A phyllohedron has a unique eisengirth and sweepgirth $a+b$.
 
 Build with `lake build`. The Lean entry point is `import Chambers`.
 

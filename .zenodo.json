@@ -1,0 +1,29 @@
+{
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "version": "0.1.1",
+  "title": "Phyllohedra",
+  "creators": [
+    {
+      "name": "Doyle, Peter G.",
+      "orcid": "0000-0002-1279-6523"
+    }
+  ],
+  "description": "<p>A sweepout moves a loop across a sphere once, starting and ending with the loop collapsed to a point. The sweepgirth is the infimum of the longest loop length over all sweepouts. Chambers and Liokumovich studied sweepouts on Riemannian spheres. Chambers, Chambers, de Mesmay, Ophelders, and Rotman showed how to make the swept region grow monotonically while keeping a strict bound on loop length. We formalize a version for triangulated spheres with a hexagonal norm on each triangle. The six unit edge vectors are the vertices of its unit ball. In this model we prove that discrete sweepouts by edge loops give the same sweepgirth as continuous sweepouts. On a 6-net, where every vertex has degree at most six, an optimal edge-loop sweepout can be drawn so the swept region only grows.</p><p>A phyllohedron is a 6-net with a capped tube whose area, measured in pairs of unit triangles, exceeds half the square of its circumference in the hexagonal metric. At sweepgirths 3, 4, 5, and 6, every 6-net with at least 11, 23, 34, and 53 vertices, respectively, is a phyllohedron. These bounds are sharp. If you cut the tube open lengthwise and lay it flat, its eisengirth (a,b) gives the shift that rejoins the cut, measured in a steps along one Eisenstein lattice direction and b along another 60° away, with a≥ b≥ 0. A phyllohedron has a unique eisengirth (a,b) and sweepgirth a+b.</p><p>Thanks to the Lean and Mathlib contributors, to Claude, GPT, DeepSeek, and GLM for contributions to the research, and to Anthropic and OpenAI for supporting the research program.</p>",
+  "keywords": [
+    "Lean 4",
+    "formalization",
+    "triangulated spheres",
+    "sweepgirth",
+    "phyllohedra"
+  ],
+  "references": [
+    "Gregory R. Chambers and Yevgeny Liokumovich. Optimal sweepouts of a Riemannian 2-sphere. J. Eur. Math. Soc. 21 (2019), 1361–1377. DOI 10.4171/JEMS/863.",
+    "Erin Wolf Chambers, Gregory R. Chambers, Arnaud de Mesmay, Tim Ophelders, and Regina Rotman. Constructing monotone homotopies and sweepouts. J. Differential Geom. 119 (2021), 383–401. DOI 10.4310/JDG/1635368350.",
+    "Erin Wolf Chambers, Arnaud de Mesmay, and Tim Ophelders. On the complexity of optimal homotopies. Proc. SODA (2018), 1121–1134. DOI 10.1137/1.9781611975031.73.",
+    "Tomislav Došlić. Cyclical edge-connectivity of fullerene graphs and (k, 6)-cages. J. Math. Chem. 33 (2003), 103–112. DOI 10.1023/A:1023299815308.",
+    "František Kardoš and Riste Škrekovski. Cyclic edge-cuts in fullerene graphs. J. Math. Chem. 44 (2008), 121–132. DOI 10.1007/s10910-007-9296-9.",
+    "František Kardoš, Matjaž Krnc, Borut Lužar, and Riste Škrekovski. Cyclic 7-edge-cuts in fullerene graphs. J. Math. Chem. 47 (2010), 771–789. DOI 10.1007/s10910-009-9599-0."
+  ]
+}
