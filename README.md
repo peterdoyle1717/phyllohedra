@@ -1,17 +1,26 @@
 # Phyllohedra
 
-This archive proves in Lean that, on any triangulated sphere, **discrete sweepgirth** defined using edge loops equals the Chambers–Liokumovich sweepgirth for the hexagonal Finsler metric. On a **6-net**, where every vertex has degree at most six, it also equals the length of a shortest balanced closed walk. An edge-loop sweepout attains this length without retreat. [Edge-loop theorem](Chambers/Hex/EdgeLoop.lean) · [6-net theorem](Chambers/SixNetPackage.lean)
+A sweepout moves a loop across a sphere once, starting and ending with the loop collapsed to a point. The **sweepgirth** is the infimum, over all sweepouts, of the maximum loop length. We measure length in the hexagonal Finsler metric, whose unit ball has the six unit edge vectors of the triangular lattice as its vertices.
 
-The archive also shows when small sweepgirth forces a tube. For sweepgirth 3, 4, 5, and 6, a 6-net has a capped tube from 9, 15, 24, and 35 vertices, respectively. The sharp thresholds for being a **phyllohedron**, which requires a longer tube, are 11, 23, 34, and 53. Every phyllohedron has a unique **eisengirth** $(a,b)$ and sweepgirth $a+b$. [Tube theorem](Chambers/Tube/Grown.lean) · [Size theorem](Chambers/Tube/Size.lean) · [Eisengirth](Chambers/Tube/Short.lean)
+We prove in Lean that on any triangulated sphere, the **discrete sweepgirth** obtained using edge loops equals this Finsler version of the Chambers–Liokumovich sweepgirth. On a **6-net**, where every vertex has degree at most six, there is an optimal edge-loop sweepout in which the swept region only grows. The sweepgirth equals the length of a shortest balanced closed walk.
+
+For sweepgirth 3, 4, 5, and 6, a 6-net has a capped tube from 9, 15, 24, and 35 vertices, respectively. The sharp thresholds for being a **phyllohedron**, which requires a longer tube, are 11, 23, 34, and 53. A tube’s **eisengirth** $(a,b)$ describes the lattice translation that closes it up. Every phyllohedron has a unique eisengirth and sweepgirth $a+b$.
 
 Build with `lake build`. The Lean entry point is `import Chambers`.
 
-## Prior work and acknowledgments
+## Background
 
-Gregory R. Chambers and Yevgeny Liokumovich showed that sweepouts of a Riemannian sphere can be made simple while preserving a strict length bound. Erin Wolf Chambers, Gregory R. Chambers, Arnaud de Mesmay, Tim Ophelders, and Regina Rotman proved the corresponding monotone sweepout theorem. [*Optimal sweepouts of a Riemannian 2-sphere*](https://arxiv.org/abs/1411.6349) · [*Constructing monotone homotopies and sweepouts*](https://arxiv.org/abs/1704.06175)
+The sweepout results of Chambers and Liokumovich [1] and Chambers, Chambers, de Mesmay, Ophelders, and Rotman [2] show that on Riemannian spheres, sweepouts can be made simple and monotone while preserving a strict length bound. Chambers, de Mesmay, and Ophelders [3] proved a monotonicity theorem for annuli using a different notion of discrete homotopy. Their moves cross one face at a time or add or remove an edge backtrack. Our moves can advance a whole loop in one step.
 
-Erin Wolf Chambers, Arnaud de Mesmay, and Tim Ophelders proved a monotonicity theorem for annuli using a different notion of discrete homotopy. Their moves cross one face at a time or add or remove an edge backtrack. Our moves can advance a whole loop in one step. [*On the complexity of optimal homotopies*](https://arxiv.org/abs/1711.00788)
-
-For fullerenes, Tomislav Došlić established their cyclic edge-connectivity. František Kardoš and Riste Škrekovski classified short cyclic cuts and nanotube caps. František Kardoš, Matjaž Krnc, Borut Lužar, and Riste Škrekovski extended the classification to cuts of size seven. [Došlić](https://doi.org/10.1023/A:1023299815308) · [Kardoš and Škrekovski](https://users.fmf.uni-lj.si/skreko/Old/MyPapers/01031.pdf) · [Kardoš, Krnc, Lužar, and Škrekovski](https://users.fmf.uni-lj.si/skreko/Old/MyPapers/01083.pdf)
+Došlić [4] proved that fullerenes are cyclically 5-edge-connected. Kardoš and Škrekovski [5] classified short cyclic cuts and nanotube caps. Kardoš, Krnc, Lužar, and Škrekovski [6] extended the cut classification to size seven.
 
 Thanks to the Lean and Mathlib contributors, to Claude, GPT, DeepSeek, and GLM for contributions to the research, and to Anthropic and OpenAI for supporting the research program.
+
+## References
+
+1. Gregory R. Chambers and Yevgeny Liokumovich. *Optimal sweepouts of a Riemannian 2-sphere*. J. Eur. Math. Soc. 21 (2019), 1361–1377. [10.4171/JEMS/863](https://doi.org/10.4171/JEMS/863)
+2. Erin Wolf Chambers, Gregory R. Chambers, Arnaud de Mesmay, Tim Ophelders, and Regina Rotman. *Constructing monotone homotopies and sweepouts*. J. Differential Geom. 119 (2021), 383–401. [10.4310/JDG/1635368350](https://doi.org/10.4310/JDG/1635368350)
+3. Erin Wolf Chambers, Arnaud de Mesmay, and Tim Ophelders. *On the complexity of optimal homotopies*. Proc. SODA (2018), 1121–1134. [10.1137/1.9781611975031.73](https://doi.org/10.1137/1.9781611975031.73)
+4. Tomislav Došlić. *Cyclical edge-connectivity of fullerene graphs and (k, 6)-cages*. J. Math. Chem. 33 (2003), 103–112. [10.1023/A:1023299815308](https://doi.org/10.1023/A:1023299815308)
+5. František Kardoš and Riste Škrekovski. *Cyclic edge-cuts in fullerene graphs*. J. Math. Chem. 44 (2008), 121–132. [10.1007/s10910-007-9296-9](https://doi.org/10.1007/s10910-007-9296-9)
+6. František Kardoš, Matjaž Krnc, Borut Lužar, and Riste Škrekovski. *Cyclic 7-edge-cuts in fullerene graphs*. J. Math. Chem. 47 (2010), 771–789. [10.1007/s10910-009-9599-0](https://doi.org/10.1007/s10910-009-9599-0)
